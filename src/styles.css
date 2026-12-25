@@ -15,7 +15,7 @@
   --pine:#16211f; --pine-2:#22312e; --line:#3d504b; --frost:#dfe8e2;
   --vellum:#ecdfbf; --vellum-2:#dfcfa8; --ink:#2a2018; --ink-2:#5e4d3a;
   --rudka:#b3261e; --modr:#1f6f94; --zlato:#a9690c; --zelen:#2f7a34; --inkoust:#2a2018;
-  --bar:52px; --panel-w:390px;
+  --bar:52px; --panel-w:390px; --runebar-w:270px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -115,6 +115,26 @@ button{cursor:pointer;background:none;border:0}
 body.panel-open #zoomer{right:calc(var(--panel-w) + 14px)}
 body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 
+/* ── runes: the bar on the left ── */
+#runebar{position:fixed;top:var(--bar);left:0;bottom:0;width:var(--runebar-w);z-index:16;background:var(--pine);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px}
+@media (min-width:1101px){body.runes-open #stage{left:var(--runebar-w)}}
+#runebar-close{position:sticky;top:0;float:right;width:36px;height:36px;margin:-4px -8px 0 0;border-radius:4px;background:var(--pine)}
+#runebar-close:hover{background:var(--pine-2)}
+#runebar h2{font:800 23px/1.2 'Alegreya SC',serif}
+#runebar h3{font:800 17px/1.2 'Alegreya SC',serif;margin:18px 0 4px}
+#runebar .kind{color:#a9bbb3}
+#runebar p{font-size:16px;line-height:1.4}
+#runebar ul{list-style:none}
+#runebar a{display:block;color:var(--frost);text-decoration:none;font-size:16px;line-height:1.3;padding:5px 8px;margin:0 -8px;border-radius:4px}
+#runebar a:hover{background:var(--pine-2)}
+#runebar small{color:#a9bbb3;font-size:14px}
+.found-runes{margin-top:8px}
+.found-runes b,.found-runes span,.found-runes small{display:block}
+.found-runes b{font:800 18px/1.2 'Alegreya SC',serif}
+#runebar .mame small{color:#8fd08f}
+#runebar .zustala small{color:#f0b94b}
+.mounds a{display:flex!important;flex-wrap:wrap;justify-content:space-between;column-gap:8px}
+
 /* ── panel: a sheet of vellum ── */
 #panel{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--panel-w);z-index:15;background:var(--vellum);color:var(--ink);overflow-y:auto;padding:26px 26px 40px;outline:none;box-shadow:-6px 0 24px rgba(0,0,0,.35)}
 #panel-close{position:sticky;top:0;float:right;width:40px;height:40px;margin:-10px -12px 0 0;border-radius:4px;background:var(--vellum)}
@@ -141,9 +161,6 @@ body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chips a{border:1px solid #a8925e;border-radius:4px;padding:1px 10px;text-decoration:none}
 .chips a:hover{background:var(--vellum-2)}
-.runes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.runes span{display:grid;place-items:center;height:62px;border:1.5px dashed #a8925e;border-radius:4px;color:var(--ink-2);font-family:'Alegreya SC',serif}
-.runes .got{border:0;background:#25642a;color:#fff6e0;font-weight:800}
 .session{padding:4px 0 22px;scroll-margin-top:10px}
 .session+.session{border-top:1px solid #cdba8d;padding-top:20px}
 .session h2{margin:0 0 2px;font-size:23px}
@@ -168,6 +185,7 @@ dialog label{display:block;margin:12px 0;color:var(--ink-2)}
 dialog button{padding:7px 14px;border-radius:4px}
 
 @media (max-width:760px){
+  #runebar{top:auto;width:auto;right:0;height:65dvh;border-radius:12px 12px 0 0;border:0;border-top:1px solid var(--line);padding:18px 20px 30px}
   :root{--bar:92px}
   #bar{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 10px}
   #tools{justify-content:space-between}

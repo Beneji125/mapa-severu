@@ -17,6 +17,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 // Lower case without accents, so "stribroluni" finds Stříbroluní.
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+const runeAt = id => RUNES.find(r => r.place === id);
+
 function svgEl(tag, attrs = {}, parent) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);

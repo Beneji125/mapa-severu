@@ -43,6 +43,7 @@ function showMap(id) {
   currentMapId = id;
   setMap(id);
   renderNav(id);
+  drawRunebar(); // its links stay on this map where they can
 }
 
 // Closes the panel, and takes the place or session out of the address.
@@ -55,7 +56,7 @@ const toggle = (kind, open) => () => panelKind === kind ? closePanel() : (setDra
 const ACTIONS = {
   atlas: toggle('atlas', atlasPanel),
   story: toggle('story', () => storyPanel()),
-  runes: toggle('runes', runesPanel),
+  runes: () => setRunebar($('runebar').hidden, true),
   search: toggle('search', searchPanel),
   draw: () => setDrawing(!draw.on),
   close: closePanel,
@@ -88,6 +89,7 @@ addEventListener('hashchange', route);
 // No story published yet: nothing to open.
 document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
 initView();
+initRunebar();
 initOverlays();
 route();
 // Lettering is measured to place the ticks, so measure again in the real font.

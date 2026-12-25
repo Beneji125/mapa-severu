@@ -14,7 +14,7 @@ const server = require('http').createServer((req, res) => {
 });
 let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays'), RUNES = data('runes');
 
 (async () => {
   await new Promise(ready => server.listen(0, '127.0.0.1', ready));
@@ -89,12 +89,31 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
       await page.fill('#q', 'anauroch'); await page.keyboard.press('Enter');
       await page.waitForSelector('.found');
     },
-    async 'story and runes'() {
+    async 'story'() {
       const page = await open('#/pribeh');
       assert.equal(await page.locator('.session').count(), STORY.length);
       assert.equal(await page.isVisible('#tools [data-action=story]'), STORY.length > 0);
-      await page.click('#tools [data-action=runes]');
-      assert.equal(await page.locator('.runes .got').count(), PLACES.filter(p => p.rune).length);
+    },
+    async 'the runes bar: beside the map, leads to places, stays closed'() {
+      const page = await open('#/sever');
+      assert.equal(await page.locator('.found-runes li').count(), RUNES.filter(r => r.place).length);
+      const left = () => page.$eval('#stage', s => s.getBoundingClientRect().left);
+      assert(await left() > 200, 'the map makes room');
+      for (const r of RUNES.filter(r => r.place)) {
+        await page.click(`.found-runes a:has-text("Runa ${r.name}")`);
+        await says(page, '#panel h1', PLACES.find(p => p.id === r.place).name);
+        await says(page, '.rune-here b', `Runa ${r.name}`);
+      }
+      await page.click('#runebar-close');
+      assert.equal(await left(), 0);
+      await page.reload();
+      assert(await page.isHidden('#runebar'));
+      const phone = await open('#/sever', { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+      assert(await phone.isHidden('#runebar'));
+      await phone.tap('#tools [data-action=runes]');
+      await phone.tap('.found-runes a >> nth=0');
+      await phone.waitForSelector('#runebar', { state: 'hidden' });
+      await phone.waitForSelector('#panel', { state: 'visible' });
     },
     async 'layers switch off and are remembered'() {
       const page = await open('#/sever');
@@ -156,8 +175,8 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
       await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.copied = t; }; });
       await page.click('#tools [data-action=draw]');
       const loop = async () => {
-        await page.mouse.move(800, 600); await page.mouse.down();
-        for (let i = 1; i <= 30; i++) await page.mouse.move(700 + 100 * Math.cos(i / 5), 600 + 60 * Math.sin(i / 5));
+        await page.mouse.move(1050, 600); await page.mouse.down();
+        for (let i = 1; i <= 30; i++) await page.mouse.move(950 + 100 * Math.cos(i / 5), 600 + 60 * Math.sin(i / 5));
         await page.mouse.up();
       };
       await loop();
