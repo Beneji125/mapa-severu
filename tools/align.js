@@ -8,7 +8,8 @@
 // the closer map, then the one under it. "towns" are printed dots and have to
 // meet; "land" (tips of forests, forks in roads) is matched more loosely.
 // "names" says tools/clean/ has the map without its printed names, and what
-// they were; the site then draws them itself. "hole" is a corner to leave out.
+// they were; the site then draws them itself. "hole" is a corner to leave out,
+// and "stamps" are boxes round the runes, which are set down without bending.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, '..', ...p);
@@ -44,7 +45,7 @@ function spline(from, to, weights, loose = LOOSE) {
 // fills in between them, which is far quicker and looks the same.
 const STEP = 4;
 
-async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
+async function paint({ src, crop, hole, stamps, feather, ink, box, grid, cols, scale, step }) {
   const img = new Image(); img.src = src; await img.decode();
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const from = canvas(img.naturalWidth, img.naturalHeight), fc = from.getContext('2d', { willReadFrequently: true });
@@ -56,19 +57,31 @@ async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
     const B = sc.getImageData(0, 0, W, H).data, d = S.data;
     for (let i = 0; i < d.length; i += 4) {
       const a = Math.max(0, Math.min(1, (B[i] - d[i] - 26) / 42));
-      d[i] = 92; d[i + 1] = 10; d[i + 2] = 48; d[i + 3] = 255 * a;
+      d[i + 3] = 255 * a;
     }
+    // The runes aren't bent with the rest: cut out here, set down straight below.
+    // They're darker than the lines, so a line running past stays where it is.
+    for (const s of stamps) {
+      const [x0, y0, x1, y1] = s.box, w = x1 - x0, h = y1 - y0, I = new ImageData(w, h);
+      const dark = (x, y) => { const i = (y * W + x) * 4; return d[i + 3] > 60 && Math.max(d[i], d[i + 1], d[i + 2]) < 80; };
+      const near = new Uint8Array(w * h);
+      for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) if (dark(x0 + x, y0 + y)) for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) near[(y + v) * w + x + u] = 1;
+      for (let k = 0; k < w * h; k++) if (near[k]) { const i = ((y0 + (k / w | 0)) * W + x0 + k % w) * 4; I.data.set([92, 10, 48, d[i + 3]], k * 4); }
+      for (let k = 0; k < w * h; k++) if (near[k]) d[((y0 + (k / w | 0)) * W + x0 + k % w) * 4 + 3] = 0;
+      s.canvas = canvas(w, h); s.canvas.getContext('2d').putImageData(I, 0, 0);
+    }
+    for (let i = 0; i < d.length; i += 4) { d[i] = 92; d[i + 1] = 10; d[i + 2] = 48; }
   }
   const [x0, y0, x1, y1] = box, w = Math.round((x1 - x0) * scale), h = Math.round((y1 - y0) * scale);
   const out = canvas(w, h), oc = out.getContext('2d'), O = oc.createImageData(w, h), d = S.data, o = O.data;
-  const [cx0, cy0, cx1, cy1] = crop, fade = (cx1 - cx0) * 0.02;
+  const [cx0, cy0, cx1, cy1] = crop, fade = (cx1 - cx0) * feather;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const gx = x / scale / step, gy = y / scale / step, i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
     const at = k => {
       const a = grid[j * cols + i][k], b = grid[j * cols + i + 1][k], c = grid[(j + 1) * cols + i][k], e = grid[(j + 1) * cols + i + 1][k];
       return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy;
     };
-    const sx = at(0), sy = at(1), edge = Math.min(sx - cx0, cx1 - sx, sy - cy0, cy1 - sy, hole ? Math.max(hole[0] - sx, hole[1] - sy) : 1e9);
+    const sx = at(0), sy = at(1), edge = Math.min(sx - cx0, cx1 - sx, sy - cy0, cy1 - sy, hole ? Math.hypot(Math.min(0, sx - hole[0] - 120), Math.min(0, sy - hole[1] - 120)) - 120 : 1e9);
     if (edge <= 0) continue;
     const px = Math.min(W - 2, Math.floor(sx)), py = Math.min(H - 2, Math.floor(sy)), u = sx - px, v = sy - py;
     const s = (py * W + px) * 4, t = (y * w + x) * 4;
@@ -76,6 +89,10 @@ async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
     o[t + 3] *= Math.min(1, edge / fade);
   }
   oc.putImageData(O, 0, 0);
+  if (ink) for (const s of stamps) {
+    const [w, h] = [s.canvas.width, s.canvas.height].map(v => v * s.scale * scale);
+    oc.drawImage(s.canvas, (s.at[0] - x0) * scale - w / 2, (s.at[1] - y0) * scale - h / 2, w, h);
+  }
   if (!ink) return out.toDataURL('image/webp', 0.8);
   // A pale edge, so the lines read over forests and mountains alike.
   const lined = canvas(w, h), lc = lined.getContext('2d');
@@ -108,8 +125,13 @@ async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
       const inside = p[0] > cx0 && p[0] < cx1 && p[1] > cy0 && p[1] < cy1;
       if (inside && (r[0] - p[0]) * (d[1] - p[1]) - (r[1] - p[1]) * (d[0] - p[0]) <= 0) folds++;
     }
+    const stamps = (a.stamps || []).map(box => {
+      const [x0, y0, x1, y1] = box, mid = [(x0 + x1) / 2, (y0 + y1) / 2];
+      const size = Math.abs((far[0][0] - far.at(-1)[0]) / (near[0][0] - near.at(-1)[0]));
+      return { box, at: there(...mid), scale: size };
+    });
     const src = `data:image/webp;base64,${fs.readFileSync(at(a.names ? `tools/clean/${a.map}.webp` : `docs/maps/${a.map}.webp`)).toString('base64')}`;
-    const url = await page.evaluate(paint, { src, crop: a.crop, hole: a.hole, ink: a.ink, box, grid, cols, scale: SCALE, step: STEP });
+    const url = await page.evaluate(paint, { src, crop: a.crop, hole: a.hole, stamps, feather: a.names ? 0.045 : 0.02, ink: a.ink, box, grid, cols, scale: SCALE, step: STEP });
     if (!url.startsWith('data:image/webp')) throw new Error(`${a.map}: the browser could not write WebP`);
     const file = at(`docs/maps/over/${a.map}.webp`);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
@@ -118,7 +140,7 @@ async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
       const own = load(`tools/clean/${a.map}.json`);
       row.names = own.names.map(([name, kind, , line]) => {
         const [p, q] = [line[0], line.at(-1)].map(p => there(...p)), mid = line.length % 2 ? there(...line[(line.length - 1) / 2]) : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-        return [name, kind, ...mid.map(Math.round), Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI)];
+        return [name, kind, ...mid.map(Math.round), Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI), Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]))];
       });
       // Mounds have the site's own pins. A town both maps print goes on its dot.
       for (const [name, kind, spot] of own.places) if (kind !== 'mound') {

@@ -110,17 +110,21 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
       await says(page, '#crumbs b', 'Sever');
       const loaded = () => page.waitForFunction(() => { const i = document.querySelectorAll('#laid img'); return i.length === 1 && i[0].naturalWidth > 0; });
       await loaded();
-      await page.fill('#strength', '40');
-      assert.equal(await page.$eval('#laid', e => e.style.opacity), '0.4');
+      await page.fill('[data-strength=harshnag]', '40');
+      assert.equal(await page.$eval('[data-laid=harshnag]', e => e.style.opacity), '0.4');
       await page.reload(); await loaded();
-      assert.equal(await page.$eval('#laid', e => e.style.opacity), '0.4');
+      assert.equal(await page.$eval('[data-laid=harshnag]', e => e.style.opacity), '0.4');
+      await page.check('[data-over=stribrne-pomezi]');
+      await page.fill('[data-strength=stribrne-pomezi]', '80');
+      assert.deepEqual(await page.$$eval('#laid img', all => all.map(i => i.style.opacity)), ['0.8', '0.4'], 'each its own');
+      await page.uncheck('[data-over=stribrne-pomezi]');
       await page.uncheck('[data-over=harshnag]');
       await count(page, '#laid img', 0);
       for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
       await count(page, '#laid img', OVERLAYS.length);
       const shown = () => page.$$eval('#g-names text', all => all.filter(t => t.style.display !== 'none').length);
       const few = await shown();
-      assert(few > 0 && few < OVERLAYS.find(o => o.names).names.length, 'only the names there is room for');
+      assert(few > 0 && few < OVERLAYS.flatMap(o => o.names || []).length, 'only the names there is room for');
       for (let i = 0; i < 3; i++) await page.click('[data-action=zoom-in]');
       assert(await shown() > few, 'more names when closer');
     },

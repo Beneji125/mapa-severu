@@ -114,7 +114,7 @@ button{cursor:pointer;background:none;border:0}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:16px}
 #layers input{accent-color:#d9a441;width:16px;height:16px}
 #layers summary{cursor:pointer;font-size:16px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
-#layers #strength{width:110px}
+#layers input[type=range]{display:block;width:calc(100% - 24px);height:20px;margin:0 0 4px 24px}
 #lay-over{font-size:16px;text-align:left;text-decoration:underline;padding:4px 0 2px}
 #lay-over:hover{color:#f0b94b}
 #zoomer{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;background:var(--pine);border-radius:5px;overflow:hidden;transition:right .2s}
@@ -224,7 +224,6 @@ dialog button{padding:7px 14px;border-radius:4px}
     <details id="over">
       <summary>Položit přes mapu</summary>
       <div id="over-list"></div>
-      <label id="over-strength">Krytí <input type="range" id="strength" min="10" max="100" step="5"></label>
     </details>
     <button id="lay-over" data-action="lay-over"></button>
   </div>
@@ -267,7 +266,7 @@ const ANNOTATIONS = [{"map":"sever","type":"pin","place":"havrani-skala","color"
 const GAZETTEER = [["Moře plujících ledů",196,145],["Kotlina Ledového vichru",425,95],["Kelvinova mohyla",524,117],["Bryn Shander",504,157],["Železník",414,195],["Desetiměstí",480,202],["Psokámen",470,223],["Ohnišov",418,312],["Aurilsbarg",225,273],["Ledový štít",216,237],["Klauthovo údolí",577,232],["Reghedský ledovec",708,88],["Mirabarské doly",810,227],["Černobrodský přechod",633,369],["Xantharlova tvrz",859,324],["Skaliska",788,376],["Údolí Khedrun",945,222],["Páteř světa",1052,130],["Stínový les",1040,287],["Průsmyk padlých",1202,206],["Mrazivé kopce",1245,274],["Nekonečné ledové moře",1417,74],["Chladný les",1595,146],["Druarský les",1518,210],["Měsíční les",1382,300],["Mitrilová síň",1290,321],["Kamenice",1281,332],["Říční sráz",1208,371],["Hrad Zymorven",1307,389],["Nesmé",1163,414],["Citadela Felbarr",1540,308],["Citadela Adbar",1805,258],["Ledové věže",1740,121],["Hrad Jelenec",1846,168],["Jelení údolí",1976,168],["Ledové hory",1950,242],["Vordrornův hvozd",1865,327],["Závěje",1740,337],["Nová bašta",1653,382],["Jestřábí hnízdo",1480,387],["Sundabar",1591,408],["Ascore",1913,365],["Arnský les",1875,402],["Netherilské hory",1746,446],["Jalantar",1555,455],["Tvrz Předpeklí",1727,545],["Olostinovo panství",1348,546],["Zvučící rohy",1232,605],["Noanarova držba",1257,632],["Ztracené štíty",1376,662],["Daleký les",1817,587],["Velká blata",1235,490],["Gryfí hnízdo",1019,428],["Surbrinské kopce",1009,487],["Žárná hora",692,497],["Zelený les",786,544],["Helmova država",704,609],["Hvězdnokové kopce",900,540],["Mečové hory",866,706],["Leilon",726,774],["Bahna padlých",745,832],["Karnathský hostinec",798,828],["Hvozd kamenné zahrady",900,750],["Západní most",972,740],["Kamenný most",1041,773],["Beliard",1057,797],["Sumberské vrchy",990,825],["Dessarinské vrchy",1090,698],["Červený Modřín",950,852],["Kheldell",868,886],["Západní les",880,922],["Trnová država",767,915],["Červená skaliska",723,955],["Pevnost Dráp",777,972],["Loďařský hostinec",1003,938],["Drakotvrz",1023,948],["Amphail",920,980],["Zlatopole",995,993],["Rassalantar",897,1036],["Pusté kopce",1132,1027],["Uluvin",1231,1010],["Hvězdné hory",1391,748],["Jednorožčí tok",1318,945],["Zářné vodopády",1493,932],["Orlbar",1586,960],["Hromvody",1495,989],["Zelbros",1433,1020],["Jižní les",1474,1072],["Šedé hřebeny",1730,1123],["Lorkh",1670,1032],["Parnast",1851,1065],["Les Korouhvička",1905,1047],["Padlé země",1823,834],["Anauroch",2005,759],["Zmrzlé moře",2030,643],["Osamělé vřesoviště",1970,1195],["Zapomenutý hvozd",1861,1217],["Chelimberský močál",1816,1290],["Zastřené vrchy",1998,1281],["Vysoké vřesoviště",1415,1240],["Sekomber",1253,1115],["Julkoun",1175,1159],["Dýkobrod",1064,1192],["Noční kámen",978,1104],["Hvozd Hlubinov",1002,1077],["Hostinec Na přícestí",1125,1291],["Mlžný les",1197,1290],["Ještěří močál",1004,1240],["Kostice",376,1080],["Souostroví Korinn",470,1332]];
 const RUNES = ["Oheň","Led","Krev","Hora","Oblaka","Kámen","Bouře","Vznešenost","Smrt"];
 const STORY = [];
-const OVERLAYS = [{"map":"okoli-fendelinu","on":"sever","box":[573,258,958,832]},{"map":"dessarinske-udoli","on":"sever","box":[848,547,1232,1070]},{"map":"stribrne-pomezi","on":"sever","box":[1047,120,1935,633],"names":[["Nekonečné ledové moře","water",1315,159,-26],["Páteř světa","mountains",1335,173,-43],["Země pod Páteří světa","land",1343,235,-35],["Průsmyk padlých","land",1308,280,-41],["Mrazivé kopce","land",1319,283,-5],["Stínový les","forest",1259,327,-32],["Měsíční les","forest",1469,176,-13],["Měsíční země","land",1426,309,-43],["Chladné údolí","land",1577,232,16],["Rauvinské hory","mountains",1614,286,24],["Ledové hory","mountains",1865,248,17],["Adbarský proud","water",1768,280,16],["Adbarská silnice","road",1859,319,50],["Průsmyk Mrtvého orka","land",1660,286,-40],["Starý Delzoun","land",1739,336,4],["Dolní Rauvinské údolí","land",1236,386,10],["Velká blata","land",1192,477,32],["Stříbrný les","forest",1324,471,37],["Surbrinské kopce","land",1088,529,32],["Stříbroluňský průsmyk","land",1478,371,-17],["Netherilské hory","mountains",1504,403,-6],["Sundabarské údolí","land",1584,371,13],["Vidličná cesta","road",1654,360,-35],["Průsmyk sesuvů","land",1750,428,23],["Horní Rauvinské údolí","land",1504,499,-6],["Turlangův hvozd","forest",1485,554,5],["Měsíční průsmyk","land",1585,454,-38],["Vřesová cesta","road",1334,533,-35],["Řeka Surbrin","water",1386,176,-57],["Řeka Surbrin","water",1145,423,-39],["Řeka Rauvin","water",1329,411,16],["Rozesmátý potok","water",1125,488,-25],["Řeka Rudoproud","water",1481,270,10],["Řeka Mrazospár","water",1650,401,-17],["Řeka Delimbyr","water",1741,579,-31],["Pevnost Černých šípů","fort",1349,182],["Zámek Přeludů","fort",1322,277],["Dutý spár","site",1382,258],["Osamělá pevnost","fort",1440,229],["Kamenice","ruin",1281,332],["Mithrilová síň","fort",1290,321],["Prozpěvující Hrdla","temple",1345,324],["Methegrist","ruin",1372,334],["Tvrz Zimopád","town",1306,326],["Mrazivý potok","town",1473,135],["Ÿhlinin stan","site",1645,201],["Thradulfův tábor","town",1552,204],["Citadela Adbar","fort",1805,258],["Rudé spáry","site",1554,249],["Krutosvitova jeskyně","site",1635,262],["Lebkotrhači","site",1628,288],["Srdcorváči","site",1734,294],["Chalarstaukh","town",1559,278],["Malauth","town",1599,311],["Duhová rokle","site",1651,315],["Vaerluth","town",1714,314],["Citadela Felbarr","fort",1540,308],["Wolmadův tábor","town",1489,301],["Hrobky Dekona Thara","site",1471,337],["Čtvrtý vrch","peak",1263,340],["Zničené ruiny Selskartur","ruin",1218,364],["Tábor Černého havrana","site",1236,355],["Říční sráz","town",1208,371],["Panství na Brale","town",1276,376],["Heroldova držba","fort",1306,372],["Khervarr","town",1341,349],["Zymorvenův hrad","fort",1307,389],["Stříbroluní","city",1395,430],["Khelb","town",1441,405],["Jestřábí hnízdo","fort",1480,387],["Auvandel","town",1526,369],["Nesmé","town",1163,414],["Hvězdovrch","peak",1222,409],["Vrchol Stařec","peak",1151,446],["Rychlonaděj","town",1117,465],["Vznešená","peak",1469,444],["Opatství Ruky Paní Pohromy","temple",1452,456],["Lhuvenov","town",1474,478],["Chřibopád","town",1508,450],["Jalanthar","town",1555,455],["Veleháj","city",1409,484],["Olostinovo panství","town",1348,546],["Sundabar","city",1591,408],["Nová bašta","town",1653,382],["Dalagarova dýka","peak",1723,383],["Sněžné Závěje","town",1824,372],["Baraskur","town",1774,409],["Rauvinský brod","town",1592,432],["Hora Thorog","peak",1714,478],["Telkounova věž","site",1695,486],["Hora Ieldruin","peak",1676,489],["Zakrnělé tůně","site",1534,476],["Mlžná Citadela","fort",1619,546],["Pevnost Předpeklí","ruin",1727,545],["Zapovězené podsvětí","ruin",1635,584]]},{"map":"harshnag","on":"sever","box":[538,41,1628,805]}];
+const OVERLAYS = [{"map":"okoli-fendelinu","on":"sever","box":[573,258,958,828],"names":[["Skaliska","land",783,372,-43,50],["Zelený les","forest",779,534,8,64],["Hvězdnokové kopce","land",907,515,32,52],["Vysoká silnice","road",704,660,67,27],["Trojkanecká stezka","road",805,664,-45,42],["Mečové hory","mountains",869,726,-32,66],["Hvozd kamenné zahrady","forest",875,759,-35,95],["Bahna padlých","water",740,804,19,27],["Hotenow","peak",692,497],["Letohrad","city",655,585],["Hromostrom","ruin",718,595],["Zaječí","ruin",878,604],["Starovýří studna","ruin",909,643],["Ledový štít","peak",859,713],["Fendelin","town",784,748],["Leilon","ruin",726,774]]},{"map":"dessarinske-udoli","on":"sever","box":[849,570,1232,1061],"names":[["Rohatý potok","water",1008,616,38,39],["Řeka Surbrin","water",1048,627,59,32],["Vřesová cesta","road",1134,631,5,34],["Řeka Dessarin","water",1150,652,29,34],["Černotlamá bažina","water",996,655,14,35],["Dessarinské vrchy","land",1083,698,25,113],["Mečové hory","mountains",908,693,12,83],["Řeka Dessarin","water",1038,704,-48,28],["Jundarův průsmyk","road",1171,727,-29,40],["Hvozd kamenné zahrady","forest",911,735,-11,90],["Kamenná silnice","road",1002,743,31,30],["Sumberské vrchy","land",995,770,-25,80],["Modřínská stezka","road",970,829,-49,47],["Kheldelská stezka","road",891,859,-21,37],["Vysoký hvozd","forest",1180,879,25,59],["Loďařská cesta","road",974,885,65,37],["Západní les","forest",893,906,-34,45],["Dlouhá silnice","road",927,909,-85,28],["Řeka Dessarin","water",1047,916,-32,28],["Dessarinská cesta","road",1074,918,-52,36],["Gaunstarův potok","water",1116,926,-59,31],["Železná silnice","road",1104,983,29,40],["Zpustlé kopce","land",1090,1007,-1,57],["Zaječí","ruin",881,597],["Trojkanec","town",977,628],["Jartar","city",1070,643],["Západní most","town",972,740],["Kamenný most","town",1041,773],["Beliard","town",1057,797],["Rudý Modřín","town",950,852],["Hřebenová síň","temple",1076,873],["Loďařský hostinec","town",1003,938],["Drakotvrz","town",1023,948],["Zlatopole","temple",995,993],["Amphail","town",920,980]]},{"map":"stribrne-pomezi","on":"sever","box":[1060,100,1912,631],"names":[["Nekonečné ledové moře","water",1200,133,-5,165],["Páteř světa","mountains",1246,155,-14,146],["Země pod Páteří světa","land",1297,227,-11,111],["Průsmyk padlých","land",1184,260,-14,82],["Mrazivé kopce","land",1236,276,8,68],["Stínový les","forest",1137,302,-34,62],["Měsíční les","forest",1482,178,-9,187],["Měsíční země","land",1432,310,-50,63],["Chladné údolí","land",1597,241,17,100],["Rauvinské hory","mountains",1627,294,25,130],["Ledové hory","mountains",1849,241,17,142],["Adbarský proud","water",1773,284,15,101],["Adbarská silnice","road",1849,319,54,48],["Průsmyk Mrtvého orka","land",1675,295,-34,27],["Starý Delzoun","land",1742,343,3,123],["Dolní Rauvinské údolí","land",1262,397,16,113],["Velká blata","land",1238,491,32,100],["Stříbrný les","forest",1347,484,49,51],["Surbrinské kopce","land",1110,530,26,65],["Stříbroluňský průsmyk","land",1478,371,-18,74],["Netherilské hory","mountains",1499,403,-5,104],["Sundabarské údolí","land",1588,368,14,78],["Vidličná cesta","road",1657,365,-30,51],["Průsmyk sesuvů","land",1747,433,23,138],["Horní Rauvinské údolí","land",1493,497,-4,115],["Turlangův hvozd","forest",1480,550,6,126],["Měsíční průsmyk","land",1586,454,-41,49],["Vřesová cesta","road",1346,535,-42,55],["Řeka Surbrin","water",1376,172,-42,30],["Řeka Surbrin","water",1130,418,-35,42],["Řeka Rauvin","water",1368,429,5,41],["Rozesmátý potok","water",1152,494,-13,54],["Řeka Rudoproud","water",1484,272,13,46],["Řeka Mrazospár","water",1651,402,-11,53],["Řeka Delimbyr","water",1739,577,-32,51],["Pevnost Černých šípů","fort",1291,170],["Zámek Přeludů","fort",1239,269],["Dutý spár","site",1380,255],["Osamělá pevnost","fort",1444,229],["Kamenice","ruin",1182,316],["Mithrilová síň","fort",1218,324],["Prozpěvující Hrdla","temple",1355,327],["Methegrist","ruin",1387,338],["Tvrz Zimopád","town",1291,330],["Mrazivý potok","town",1485,135],["Ÿhlinin stan","site",1668,208],["Thradulfův tábor","town",1572,211],["Citadela Adbar","fort",1805,258],["Rudé spáry","site",1567,256],["Krutosvitova jeskyně","site",1655,272],["Lebkotrhači","site",1642,296],["Srdcorváči","site",1743,301],["Chalarstaukh","town",1567,283],["Malauth","town",1607,315],["Duhová rokle","site",1660,322],["Vaerluth","town",1721,322],["Citadela Felbarr","fort",1540,308],["Wolmadův tábor","town",1490,302],["Hrobky Dekona Thara","site",1472,338],["Čtvrtý vrch","peak",1199,335],["Zničené ruiny Selskartur","ruin",1161,352],["Tábor Černého havrana","site",1186,348],["Říční sráz","town",1208,371],["Panství na Brale","town",1297,387],["Heroldova držba","fort",1338,388],["Khervarr","town",1362,357],["Zymorvenův hrad","fort",1371,420],["Stříbroluní","city",1395,430],["Khelb","town",1438,403],["Jestřábí hnízdo","fort",1480,387],["Auvandel","town",1526,367],["Nesmé","town",1163,414],["Hvězdovrch","peak",1262,424],["Vrchol Stařec","peak",1174,452],["Rychlonaděj","town",1123,465],["Vznešená","peak",1453,439],["Opatství Ruky Paní Pohromy","temple",1436,453],["Lhuvenov","town",1457,475],["Chřibopád","town",1497,449],["Jalanthar","town",1555,455],["Veleháj","city",1409,484],["Olostinovo panství","town",1348,546],["Sundabar","city",1591,408],["Nová bašta","town",1653,382],["Dalagarova dýka","peak",1722,389],["Sněžné Závěje","town",1817,376],["Baraskur","town",1769,414],["Rauvinský brod","town",1594,428],["Hora Thorog","peak",1712,479],["Telkounova věž","site",1694,486],["Hora Ieldruin","peak",1675,489],["Zakrnělé tůně","site",1528,477],["Mlžná Citadela","fort",1619,545],["Pevnost Předpeklí","ruin",1727,545],["Zapovězené podsvětí","ruin",1636,582]]},{"map":"harshnag","on":"sever","box":[538,41,1628,805]}];
 // Small shared helpers. build.js joins src/js/*.js, in its listed order,
 // into the page's one <script>, after the data constants.
 
@@ -672,14 +671,17 @@ function renderNav(id) {
 // Other maps laid over the one that's showing. tools/align.js has already
 // bent them to fit, so here they are only pictures placed at `box`.
 
-const laid = Object.assign({ on: [], strength: 100 }, JSON.parse(store.get('prekryti') || '{}'));
+const laid = Object.assign({ on: [] }, JSON.parse(store.get('prekryti') || '{}'));
+if (typeof laid.strength !== 'object') laid.strength = {}; // how strongly each map shows, in percent
+const strengthOf = id => laid.strength[id] ?? 100;
 const overFile = o => (typeof IMAGES !== 'undefined' && IMAGES['o-' + o.map]) || `maps/over/${o.map}.webp`;
 const overlaysHere = () => OVERLAYS.filter(o => o.on === view.map.id);
 
 function drawOverlays() {
   const here = overlaysHere(), mine = OVERLAYS.find(o => o.map === view.map.id);
   $('over').hidden = !here.length;
-  $('over-list').innerHTML = here.map(o => `<label><input type="checkbox" data-over="${o.map}"${laid.on.includes(o.map) ? ' checked' : ''}> ${esc(mapById[o.map].name)}</label>`).join('');
+  $('over-list').innerHTML = here.map(o => `<label><input type="checkbox" data-over="${o.map}"${laid.on.includes(o.map) ? ' checked' : ''}> ${esc(mapById[o.map].name)}</label>
+    <input type="range" data-strength="${o.map}" min="10" max="100" step="5" value="${strengthOf(o.map)}" aria-label="Krytí: ${esc(mapById[o.map].name)}">`).join('');
   $('lay-over').hidden = !mine;
   if (mine) $('lay-over').textContent = `Položit na mapu ${mapById[mine.on].name}`;
   applyOverlays();
@@ -689,18 +691,17 @@ function applyOverlays() {
   const shown = overlaysHere().filter(o => laid.on.includes(o.map));
   $('laid').replaceChildren(...shown.map(o => {
     const [x0, y0, x1, y1] = o.box, img = new Image();
-    img.alt = ''; img.draggable = false; img.src = overFile(o);
+    img.alt = ''; img.draggable = false; img.dataset.laid = o.map; img.src = overFile(o);
     img.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`;
     return img;
   }));
-  drawNames(shown.flatMap(o => o.names || []));
-  $('over-strength').hidden = !shown.length;
-  setStrength(laid.strength);
+  drawNames(shown);
+  for (const o of overlaysHere()) { document.querySelector(`[data-strength="${o.map}"]`).hidden = !shown.includes(o); setStrength(o.map, strengthOf(o.map)); }
 }
 
 // Names and markers the laid map had printed on it. They're drawn here rather
-// than bent along with the picture. Rows: [name, kind, x, y, angle]; an angle
-// means a region, river or road, and none a place with a marker.
+// than bent along with the picture. Rows: [name, kind, x, y, angle, length];
+// an angle means a region, river or road, and none a place with a marker.
 const SYMBOLS = {
   city: 'M0-7a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM0-3.200a3.200 3.200 0 1 1 0 6.400a3.200 3.200 0 1 1 0-6.400z', town: 'M0-4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
   fort: 'M-5 5V-5h2.500v2h1.500v-2h2v2h1.500v-2H5V5z', ruin: 'M-4-4h8v8h-8z', temple: 'M0-6L6 5H-6z', peak: 'M0-6L6 5H-6z', site: 'M-4-4L4 4M4-4L-4 4',
@@ -708,10 +709,13 @@ const SYMBOLS = {
 const RANK = ['city', 'mountains', 'forest', 'land', 'fort', 'town', 'temple', 'ruin', 'peak', 'site', 'water', 'road'];
 let names = [];
 
-function drawNames(rows) {
+function drawNames(shown) {
   $('g-names').replaceChildren();
-  names = rows.map(([name, kind, x, y, angle]) => {
-    const g = svgEl('g', { class: `name-${kind}`, 'data-at': `${x},${y}` }, $('g-names'));
+  const rows = [], seen = (a, b) => a[0] === b[0] && Math.hypot(a[2] - b[2], a[3] - b[3]) < 25;
+  // Two maps may both name a place; once is enough.
+  for (const o of shown) for (const n of o.names || []) if (!rows.some(r => seen(r, n))) rows.push([...n.slice(0, 4), n[4], n[5], o.map]);
+  names = rows.map(([name, kind, x, y, angle, span, from]) => {
+    const g = svgEl('g', { class: `name-${kind}`, 'data-from': from, 'data-at': `${x},${y}` }, $('g-names'));
     if (angle === undefined) {
       const s = svgEl('g', { class: 'symbol' }, g);
       svgEl('circle', { r: 11, fill: 'transparent' }, s);
@@ -722,7 +726,7 @@ function drawNames(rows) {
     const text = svgEl('text', { class: 'printed' }, g);
     text.textContent = name;
     if (angle) text.setAttribute('transform', `rotate(${angle})`);
-    return { g, text, x, y, angle, w: text.getComputedTextLength(), h: parseFloat(getComputedStyle(text).fontSize), rank: RANK.indexOf(kind) };
+    return { g, text, x, y, angle, span, w: text.getComputedTextLength(), h: parseFloat(getComputedStyle(text).fontSize), rank: RANK.indexOf(kind) };
   }).sort((a, b) => a.rank - b.rank);
   names.forEach(n => placeAt(n.g));
   fitNames();
@@ -739,8 +743,12 @@ function fitNames() {
     const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
     taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
   }
-  for (const n of names) if (n.angle === undefined) taken.push(box(n.x / k - 4, n.y / k - 4, 8, 8));
+  // A city's name may cover a lesser marker, so cities go before the markers.
+  const cities = names.filter(n => n.rank === 0), dots = list => list.forEach(n => { if (n.angle === undefined) taken.push(box(n.x / k - 4, n.y / k - 4, 8, 8)); });
+  dots(cities);
+  let dotted = false;
   for (const n of names) {
+    if (n.rank > 0 && !dotted) { dots(names.filter(o => o.rank > 0)); dotted = true; }
     const x = n.x / k, y = n.y / k, { w, h } = n;
     let boxes = null;
     if (n.angle === undefined) {
@@ -751,7 +759,8 @@ function fitNames() {
         n.text.setAttribute('x', dx); n.text.setAttribute('y', dy); n.text.style.textAnchor = anchor;
         break;
       }
-    } else { // slanted: a row of small boxes along the name, where big ones may slide a little
+    } else if (w * k < n.span * 1.7) { // not when it would run far past what it names
+      // slanted: a row of small boxes along the name, where big ones may slide a little
       const a = n.angle * Math.PI / 180, steps = Math.max(1, Math.round(w / h));
       for (const [along, across] of /mountains|forest/.test(RANK[n.rank]) ? [[0, 0], [0, 1.4], [0, -1.4], [.35, 0], [-.35, 0]] : [[0, 0]]) {
         const b = Array.from({ length: steps }, (_, i) => { const d = ((i + .5) / steps - .5 + along) * w, e = across * h; return box(x + d * Math.cos(a) - e * Math.sin(a) - h / 2, y + d * Math.sin(a) + e * Math.cos(a) - h / 2, h, h); });
@@ -766,10 +775,11 @@ function fitNames() {
   }
 }
 
-function setStrength(value) {
-  laid.strength = +value;
-  $('laid').style.opacity = value / 100;
-  $('strength').value = value;
+// A map's names fade with it, but stay readable a little longer.
+function setStrength(id, value) {
+  laid.strength[id] = +value;
+  document.querySelectorAll(`[data-laid="${id}"]`).forEach(e => { e.style.opacity = value / 100; });
+  document.querySelectorAll(`[data-from="${id}"]`).forEach(e => { e.style.opacity = Math.min(1, value / 60); });
 }
 let showBox = null; // what the big map should open at, instead of all of it
 const saveOverlays = () => store.set('prekryti', JSON.stringify(laid));
@@ -792,9 +802,8 @@ function layOverParent() {
 
 function initOverlays() {
   $('over').open = innerWidth > 760;
-  $('strength').addEventListener('input', e => setStrength(e.target.value));
-  $('strength').addEventListener('change', saveOverlays);
-  document.addEventListener('change', e => { if (e.target.dataset.over) setOverlay(e.target.dataset.over, e.target.checked); });
+  $('over-list').addEventListener('input', e => { if (e.target.dataset.strength) setStrength(e.target.dataset.strength, e.target.value); });
+  document.addEventListener('change', e => { if (e.target.dataset.over) setOverlay(e.target.dataset.over, e.target.checked); if (e.target.dataset.strength) saveOverlays(); });
 }
 
 // Moving from one map to another as one zoom: into the spot the closer map

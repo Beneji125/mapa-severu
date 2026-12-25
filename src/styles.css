@@ -98,7 +98,7 @@ button{cursor:pointer;background:none;border:0}
 #layers label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:16px}
 #layers input{accent-color:#d9a441;width:16px;height:16px}
 #layers summary{cursor:pointer;font-size:16px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
-#layers #strength{width:110px}
+#layers input[type=range]{display:block;width:calc(100% - 24px);height:20px;margin:0 0 4px 24px}
 #lay-over{font-size:16px;text-align:left;text-decoration:underline;padding:4px 0 2px}
 #lay-over:hover{color:#f0b94b}
 #zoomer{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;background:var(--pine);border-radius:5px;overflow:hidden;transition:right .2s}
