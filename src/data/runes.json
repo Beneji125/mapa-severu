@@ -7,5 +7,5 @@
   {"name": "kamene"},
   {"name": "bouře"},
   {"name": "vznešenosti"},
-  {"name": "smrti", "place": "les-tvari", "status": "mame"}
+  {"name": "smrti", "place": "les-tvari", "status": "mame", "text": "Urnu má Valotus"}
 ]
