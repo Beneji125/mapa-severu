@@ -192,6 +192,36 @@ body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 input[type=search],dialog input,dialog textarea{width:100%;padding:8px 11px;border:1px solid #a8925e;border-radius:4px;background:#f8f0d9;color:var(--ink)}
 #results{margin-top:10px}
 
+/* ── the party's way ── */
+/* one colour for each part of the journey, in order */
+.part-1{--part:#6a2a9c} .part-2{--part:#0c59a8} .part-3{--part:#b3124e} .part-4{--part:#c24d00} .part-5{--part:#006b75}
+#g-way .halo{stroke-width:calc(var(--k)*7.5px);stroke-opacity:.9}
+#g-way .line{stroke:var(--part);stroke-width:calc(var(--k)*3.8px)}
+#g-way .grip{fill:none;stroke:transparent;stroke-width:calc(var(--k)*16px)}
+#g-way .hit:hover .line,#g-way .hit:focus-visible .line{stroke-width:calc(var(--k)*5.5px)}
+.arrow{fill:var(--part);stroke:#fbf3dc;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
+#overlay .faded{opacity:.22}
+#g-journey rect{fill:var(--part);stroke:#fbf3dc;stroke-width:1.5}
+#g-journey text{font:700 15px Alegreya,serif;fill:#fbf3dc;text-anchor:middle}
+#g-journey .hit:hover rect,#g-journey .hit:focus-visible rect{stroke:#f0b94b;stroke-width:3}
+.part{display:block;width:100%;margin-top:18px;padding:7px 12px;border-radius:4px;background:var(--part);color:#fff6e0;text-align:left;line-height:1.25}
+.part b{display:block;font:800 19px/1.2 'Alegreya SC',serif}
+.part small{font-size:15px}
+.part:hover b{text-decoration:underline}
+.part[aria-pressed=true]{outline:3px solid #f0b94b}
+.event circle{fill:var(--c);stroke:#fbf3dc;stroke-width:1.5}
+.event path{fill:none;stroke:#fbf3dc;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#panel .event{flex:none;width:18px;height:18px;overflow:visible;transform:translateY(3px)}
+.legend{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:16px;margin:12px 0 16px}
+.legend li,.stops p{display:flex;gap:8px;align-items:flex-start}
+.stops{list-style:none}
+.stops li{padding:4px 0}
+.stops li+li{border-top:1px solid #cdba8d}
+.stops button{display:flex;align-items:baseline;gap:10px;width:100%;padding:5px 0;text-align:left}
+.stops button:hover span{color:#8d1c16;text-decoration:underline}
+.stops button b{flex:none;min-width:25px;text-align:center;border-radius:12px;background:var(--part);color:#fbf3dc;font-size:15px}
+#panel .stops p{margin:0 0 6px 35px;line-height:1.35}
+
 /* ── drawing ── */
 #drawbar{position:absolute;left:14px;bottom:14px;width:min(430px,calc(100% - 88px));background:var(--vellum);color:var(--ink);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:default}
 #drawbar button{padding:5px 12px;border-radius:4px;border:1px solid #a8925e}
@@ -236,6 +266,7 @@ dialog button{padding:7px 14px;border-radius:4px}
   <div id="tools">
     <button data-action="atlas" aria-expanded="false" aria-controls="panel">Mapy</button>
     <button data-action="story" aria-expanded="false" aria-controls="panel">Příběh</button>
+    <button data-action="journey" aria-expanded="false" aria-controls="panel">Cesta</button>
     <button data-action="runes" aria-expanded="false" aria-controls="runebar">Runy</button>
     <button data-action="search" aria-expanded="false" aria-controls="panel">Hledat</button>
     <button data-action="draw" aria-pressed="false">Kreslit</button>
@@ -247,7 +278,7 @@ dialog button{padding:7px 14px;border-radius:4px}
     <img id="map-img" alt="" draggable="false">
     <div id="laid"></div>
     <svg id="overlay" xmlns="http://www.w3.org/2000/svg">
-      <g id="g-frames"></g><g id="g-names"></g><g id="g-areas"></g><g id="g-places"></g><g id="g-labels"></g><g id="g-sketch"></g><g id="g-live"></g>
+      <g id="g-frames"></g><g id="g-way"></g><g id="g-names"></g><g id="g-areas"></g><g id="g-places"></g><g id="g-labels"></g><g id="g-journey"></g><g id="g-sketch"></g><g id="g-live"></g>
     </svg>
   </div>
   <canvas id="travel" aria-hidden="true" hidden></canvas>
@@ -255,6 +286,7 @@ dialog button{padding:7px 14px;border-radius:4px}
 
   <div id="layers" role="group" aria-label="Co je na mapě vidět">
     <label><input type="checkbox" data-layer="poznamky"> Poznámky</label>
+    <label id="layer-journey"><input type="checkbox" data-layer="cesta"> Naše cesta</label>
     <label id="layer-sketch"><input type="checkbox" data-layer="nacrty"> Moje náčrty</label>
     <details id="over">
       <summary>Položit přes mapu</summary>
@@ -306,6 +338,7 @@ const ANNOTATIONS = [{"map":"sever","type":"pin","place":"havrani-skala","color"
 const NAMES = {"sever":[["Moře plujících ledů","sea",198,145,0,276,1],["Kotlina Ledového vichru","land",426,98,0,348,1],["Kelvinova mohyla","land",525,118,0,126],["Řeka Šengarn","water",460,173,-18,76],["Desetiměstí","land",482,203,0,109],["Ledový štít","land",216,237,0,109],["Klauthovo údolí","land",577,232,0,159],["Řeka Černého havrana","water",681,257,-80,123],["Železná stezka","road",415,240,60,80],["Deseticesta","road",455,280,-54,64],["Černobrodská silnice","road",675,320,-14,157],["Řeka Mirar","water",750,344,-11,63],["Skaliska","land",789,376,0,62],["Reghedský ledovec","land",710,90,0,173],["Údolí Khedrun","land",945,229,-17,148],["Páteř Světa","mountains",1053,128,0,282,1],["Průsmyk padlých","land",1202,206,0,160],["Nekonečné ledové moře","sea",1421,74,0,268],["Řeka Surbrin","water",1336,199,-55,98],["Mrazivé kopce","land",1246,274,0,135],["Stínový les","forest",1040,287,0,155,1],["Měsíční les","forest",1382,302,-51,102],["Stříbrné pomezí","land",1562,276,0,245,1],["Dlouhá silnice","road",910,410,64,106],["Stříbrolunský průsmyk","road",1490,368,-9,132],["Řeka Surbrin","water",1086,440,-73,94],["Surbrinská stezka","road",1118,461,-52,99],["Surbrinské kopce","land",1010,488,0,121],["Velká blata","land",1236,490,0,160,1],["Stříbrný les","forest",1364,482,76,85],["Druarský les","forest",1519,210,0,114],["Hvězdnokové kopce","land",899,544,50,141],["Chladný les","forest",1596,147,0,106],["Ledové věže","land",1741,121,0,161],["Jelení údolí","land",1977,168,0,106],["Ledové hory","mountains",1953,242,0,170],["Vordrornův hvozd","forest",1866,326,0,136],["Vidličná cesta","road",1738,307,-18,83],["Průsmyk sesuvů","road",1770,394,-12,89],["Arnský les","forest",1876,402,0,93],["Netherilské hory","mountains",1748,445,0,181,1],["Řeka Rauvin","water",1514,483,0,93],["Řeka Delimbir","water",1770,526,0,81],["Zelený les","forest",786,545,0,129,1],["Vysoká silnice","road",692,690,76,99],["Bahna padlých","water",746,830,41,101],["Trojkanecká stezka","road",855,642,-27,105],["Mečové hory","mountains",874,700,-24,149,1],["Hvozd kamenné zahrady","forest",899,753,-31,171],["Dessarinské údolí","land",1068,587,0,175],["Vřesová cesta","road",1178,617,0,75],["Řeka Dessarin","water",1154,648,0,105],["Dessarinské vrchy","land",1090,698,0,131],["Řeka Dessarin","water",1024,703,-88,75],["Jundarův průsmyk","road",1164,716,-37,105],["Sumberské vrchy","land",990,824,0,123],["Dessarinská cesta","road",1042,834,-88,96],["Dlouhá silnice","road",934,804,-71,83],["Dessarinské údolí","land",1091,884,-19,180],["Západní les","forest",882,922,0,82],["Mečové hory","mountains",836,958,57,136,1],["Vysoký hvozd","forest",1532,622,0,201,1],["Ztracené štíty","land",1376,662,0,102],["Hvězdné hory","mountains",1392,747,0,153,1],["Jednorožčí tok","water",1318,945,-48,86],["Daleký les","forest",1816,588,-53,119],["Řeka Delimbir","water",1668,755,-27,82],["Delimbirské údolí","land",1690,800,-42,233],["Anauroch","land",2006,759,0,168,1],["Padlé země","land",1824,834,0,103],["Šedé hřebeny","mountains",1728,900,76,147,1],["Zmrzlé moře","land",2030,642,0,94],["Zářné vodopády","water",1493,934,0,113],["Loagranova řeka","water",1646,935,-24,95],["Kostice","land",376,1058,0,79],["Souostroví Korinn","land",470,1332,0,201],["Červená skaliska","land",723,954,0,119],["Severní brázda","road",944,1046,-34,83],["Řeka Dessarin","water",962,1064,-45,81],["Hvozd Hlubinov","forest",1004,1078,0,110],["Pusté kopce","land",1132,1028,25,113],["Železná silnice","road",1144,961,7,82],["Delimbirské údolí","land",1314,1054,-7,180],["Delimbirská cesta","road",1325,1086,-23,100],["Řeka Delimbir","water",1361,1098,-28,81],["Delimbirské údolí","land",1112,1135,-15,183],["Jižní les","forest",1474,1072,0,87],["Řeka Delimbir","water",1158,1198,-17,84],["Ještěří močál","land",1005,1240,0,95],["Obchodní cesta","road",1084,1258,50,85],["Mlžný les","forest",1198,1290,42,103,1],["Vysoké vřesoviště","land",1416,1240,0,193,1],["Řeka Šedoproudá","water",1656,1010,14,97],["Úsvitný průsmyk","road",1758,1046,13,92],["Les Korouhvička","forest",1905,1048,0,115],["Šedé hřebeny","mountains",1732,1123,0,147,1],["Černá cesta","road",2021,1128,-2,84],["Osamělé vřesoviště","land",1968,1195,0,182],["Zapomenutý hvozd","forest",1862,1216,0,131],["Chelimberský močál","water",1816,1290,0,215,1],["Zastřené vrchy","mountains",1999,1281,0,162,1],["Bryn Shander","town",504,157],["Železník","town",414,195],["Psokámen","town",470,223],["Aurilsbarg","town",225,273],["Ohnišov","town",418,312],["Luskan","city",605,371],["Černobrodský přechod","town",633,369],["Gauntlgrym","town",715,476],["Žárná hora","town",692,497],["Mirabarské doly","town",809,227],["Mirabar","town",827,268],["Xantharlova tvrz","town",859,324],["Mitrilová síň","town",1290,321],["Kamenice","town",1281,332],["Říční sráz","town",1209,372],["Nesmé","town",1163,414],["Hrad Zymorven","fort",1308,389],["Stříbroluní","city",1395,430],["Jestřábí hnízdo","town",1480,388],["Gryfí hnízdo","town",1019,428],["Dlouhé sedlo","town",913,491],["Veleháj","town",1409,483],["Hrad Jelenec","fort",1847,168],["Citadela Adbar","fort",1805,258],["Citadela Felbarr","fort",1540,308],["Závěje","town",1740,337],["Ascore","town",1913,365],["Nová bašta","town",1654,382],["Sundabar","town",1591,408],["Jalantar","town",1555,455],["Vytrvalý přístav","town",626,517],["Letohrad","city",655,584],["Helmova država","town",704,608],["Leilon","town",726,774],["Fendelin","town",783,747],["Trnová država","town",767,915],["Karnathský hostinec","town",798,828],["Trojkanec","town",976,627],["Mornbrynův štít","town",1073,519],["Zvučící rohy","town",1233,605],["Olostinovo panství","town",1348,545],["Noanarova držba","town",1257,632],["Jartar","town",1070,642],["Západní most","town",972,740],["Kamenný most","town",1040,773],["Beliard","town",1057,797],["Kheldell","town",868,886],["Červený Modřín","town",951,851],["Loďařský hostinec","town",1003,938],["Tvrz Předpeklí","fort",1728,545],["Pevnost Dráp","fort",777,973],["Drakotvrz","town",1023,947],["Amphail","town",920,981],["Zlatopole","town",995,993],["Rassalantar","town",897,1036],["Hlubina","city",910,1087],["Noční kámen","town",978,1103],["Uluvin","town",1232,1009],["Sekomber","town",1254,1115],["Zelbros","town",1433,1020],["Julkoun","town",1175,1158],["Dýkobrod","town",1064,1193],["Hostinec Na přícestí","town",1125,1292],["Orlbar","town",1586,959],["Hromvody","town",1495,988],["Lorkh","town",1670,1032],["Parnast","town",1851,1065]]};
 const RUNES = [{"name":"ohně","place":"havrani-skala","status":"jinde","text":"Prsten má Harshnag"},{"name":"ledu"},{"name":"krve"},{"name":"hor","place":"pazourek","status":"zustala","text":"Zůstala na místě, artefakt je příliš velký"},{"name":"oblaků"},{"name":"kamene"},{"name":"bouře"},{"name":"vznešenosti"},{"name":"smrti","place":"les-tvari","status":"mame"}];
 const STORY = [];
+const JOURNEY = [{"title":"Z Letohradu do Jartaru","chapters":"Kapitoly 1–3","stops":[{"place":"letohrad","side":"bottom","events":[["joined","Vyrazili Valotus, Sviš, Ria, Varis, Sigyn a Durin."]]},{"place":"fendelin","side":"bottom","via":[[664,598],[680,601],[691,613],[703,645],[712,680],[721,704],[745,699],[762,696],[770,722]],"events":[["died","Ria zemřela. Na její počest si říkáme Bouřlivci."]]},{"place":"trojkanec","side":"top","via":[[781,722],[774,697],[794,676],[801,651],[823,643],[850,620],[883,606],[922,612],[945,625]],"events":[["joined","Přidala se Kay."]]},{"place":"jartar","side":"right","via":[[994,642],[1030,643],[1048,638]],"events":[["back","Sigyn zemřela a v chrámu Tymory ji přivedli zpět."]]}]},{"title":"Z Jartaru do Luskanu","chapters":"Kapitoly 4–7","stops":[{"place":"mornbrynuv-stit","side":"right","via":[[1060,625],[1067,605],[1077,594],[1064,567],[1067,530]]},{"place":"dlouhe-sedlo","side":"left","via":[[1040,512],[1007,505],[955,501]]},{"place":"mirabar","side":"top","via":[[911,465],[909,435],[899,398],[880,386],[861,345],[866,322],[878,298],[858,283],[846,272]]},{"place":"hrobka-obru","side":"right","text":"Někde poblízku jsme našli kmen Hromovníka.","via":[[858,275],[900,281],[943,273],[985,248],[1008,220]]},{"place":"mirabar","side":"top","via":[[1021,226],[998,260],[949,288],[900,296],[856,287]],"events":[["joined","Přidala se Diana."]]},{"place":"luskan","side":"left","via":[[800,275],[760,297],[720,318],[670,332],[635,348]],"events":[["left","Diana odešla před městem na jih."],["back","Kay, Valotus a Varis zemřeli a zase ožili."]],"text":"Cestou, někde na Černobrodské silnici, s námi spadla Zephyrosova věž."}]},{"title":"Z Luskanu do Letohradu","chapters":"Kapitoly 8–9","stops":[{"place":"vytrvaly-pristav","side":"left","via":[[612,400],[622,445],[628,490]]},{"place":"les-tvari","side":"top","via":[[660,528],[710,536]],"events":[["back","Sviš, Varis, Valotus a Durin zemřeli. Druidi je vrátili v nových tělech: Durin je člověk, Varis trpaslík, Sviš tiefling a Valotus půlork."]]},{"place":"letohrad","side":"bottom","via":[[735,566],[700,580]],"events":[["back","Sviš zemřel a paladinové ho přivedli zpět."]]}]},{"title":"Z Letohradu zpět do Jartaru","chapters":"Kapitoly 10–11","stops":[{"name":"Helmova država","at":[704,608],"side":"right","via":[[667,593],[682,596],[693,607]]},{"place":"fendelin","side":"bottom","via":[[698,616],[709,645],[718,678],[726,698],[748,691],[768,686],[788,716]]},{"place":"trojkanec","side":"top","via":[[797,722],[784,692],[799,680],[807,655],[826,648],[853,626],[884,612],[920,618],[943,631]]},{"place":"vez-moog","side":"bottom","via":[[983,650],[986,675]],"events":[["left","Kay a Sigyn zmizely neznámo kam."],["joined","Od té doby s námi cestují Nimerys a Naras."]]},{"place":"jartar","side":"right","via":[[1000,676],[998,656],[1010,651],[1034,652],[1052,648]]}]},{"title":"Z Jartaru do Veleháje","chapters":"Od kapitoly 12","stops":[{"name":"Beliard","at":[1057,797],"side":"bottom","via":[[1066,655],[1060,672],[1062,690],[1050,705],[1043,722],[1048,745],[1052,768]]},{"place":"pazourek","side":"right","text":"Cestou jsme potkali kmen Losa.","via":[[1097,781],[1120,764],[1138,752],[1138,726],[1152,722]]},{"name":"Zvučící rohy","at":[1233,605],"side":"right","via":[[1182,730],[1192,682],[1200,660],[1214,634]]},{"name":"Velká blata","at":[1262,531],"side":"top","via":[[1226,580],[1238,552]]},{"name":"Zvučící rohy","at":[1233,605],"side":"right","via":[[1262,556],[1250,584]]},{"name":"Olostinovo panství","at":[1348,545],"side":"right","via":[[1256,597],[1320,574],[1352,562]]},{"place":"velehaj","side":"top","via":[[1356,561],[1379,555],[1393,538],[1396,518],[1405,500]],"events":[["joined","Kay se k nám vrátila. Kruh ve věži Moog ji i Sigyn přenesl sem."],["left","Sigyn odešla na tajný úkol. Mysleli jsme, že zemřela."]]}]}];
 const OVERLAYS = [{"map":"okoli-fendelinu","on":"sever","box":[574,390,924,815],"names":[["Zelený les","forest",789,518,17,59],["Vysoká silnice","road",701,660,78,30],["Trojkanecká stezka","road",803,654,-47,43],["Mečové hory","mountains",872,717,-25,67],["Hvozd kamenné zahrady","forest",878,756,-33,99],["Hotenow","peak",692,497],["Letohrad","city",655,585],["Hromostrom","ruin",732,567],["Zaječí","ruin",882,605],["Starovýří studna","ruin",914,647],["Ledový štít","peak",861,700],["Fendelin","town",784,748],["Leilon","ruin",726,774]]},{"map":"dessarinske-udoli","on":"sever","box":[896,591,1213,1000],"names":[["Rohatý potok","water",1005,614,37,37],["Řeka Surbrin","water",1046,617,63,37],["Vřesová cesta","road",1134,611,-15,34],["Řeka Dessarin","water",1149,629,15,28],["Černotlamá bažina","water",997,657,19,33],["Dessarinské vrchy","land",1083,696,19,109],["Řeka Dessarin","water",1038,713,-60,31],["Jundarův průsmyk","road",1168,702,-48,45],["Kamenná silnice","road",999,749,37,29],["Sumberské vrchy","land",985,774,-19,91],["Modřínská stezka","road",963,830,-58,40],["Loďařská cesta","road",975,888,61,36],["Dlouhá silnice","road",935,911,-81,27],["Řeka Dessarin","water",1036,907,-48,28],["Dessarinská cesta","road",1061,903,-58,36],["Gaunstarův potok","water",1106,905,-58,31],["Železná silnice","road",1100,958,14,37],["Zpustlé kopce","land",1090,983,-18,57],["Zaječí","ruin",872,601],["Trojkanec","town",977,628],["Jartar","city",1070,643],["Západní most","town",972,740],["Kamenný most","town",1041,773],["Beliard","town",1057,797],["Rudý Modřín","town",950,852],["Hřebenová síň","temple",1062,861],["Loďařský hostinec","town",1003,938],["Drakotvrz","town",1023,948],["Amphail","town",920,980]]},{"map":"stribrne-pomezi","on":"sever","box":[1100,121,1799,561],"names":[["Páteř světa","mountains",1259,163,-19,145],["Země pod Páteří světa","land",1304,240,-12,108],["Průsmyk padlých","land",1196,261,-13,74],["Mrazivé kopce","land",1243,277,13,63],["Stínový les","forest",1154,297,-34,55],["Měsíční les","forest",1473,167,-16,160],["Měsíční země","land",1427,318,-47,67],["Chladné údolí","land",1585,233,17,95],["Rauvinské hory","mountains",1622,293,28,111],["Průsmyk Mrtvého orka","land",1658,288,-55,27],["Starý Delzoun","land",1702,327,-20,80],["Dolní Rauvinské údolí","land",1267,399,16,120],["Velká blata","land",1255,498,23,116],["Stříbrný les","forest",1362,482,40,55],["Stříbroluňský průsmyk","land",1475,373,-15,80],["Netherilské hory","mountains",1498,403,-7,115],["Sundabarské údolí","land",1594,365,14,78],["Vidličná cesta","road",1651,363,-40,37],["Průsmyk sesuvů","land",1734,396,8,95],["Horní Rauvinské údolí","land",1499,498,-3,100],["Měsíční průsmyk","land",1589,450,-40,62],["Vřesová cesta","road",1387,532,-61,44],["Řeka Surbrin","water",1382,163,-50,31],["Řeka Surbrin","water",1138,423,-47,47],["Řeka Rauvin","water",1370,429,9,35],["Řeka Rudoproud","water",1482,273,8,46],["Řeka Mrazospár","water",1656,393,-16,44],["Pevnost Černých šípů","fort",1303,175],["Zámek Přeludů","fort",1245,271],["Dutý spár","site",1378,265],["Osamělá pevnost","fort",1442,226],["Kamenice","ruin",1193,311],["Mithrilová síň","fort",1224,321],["Prozpěvující Hrdla","temple",1351,334],["Methegrist","ruin",1380,344],["Tvrz Zimopád","town",1293,333],["Mrazivý potok","town",1470,121],["Ÿhlinin stan","site",1634,187],["Thradulfův tábor","town",1556,200],["Rudé spáry","site",1562,252],["Krutosvitova jeskyně","site",1641,264],["Lebkotrhači","site",1633,294],["Srdcorváči","site",1707,282],["Chalarstaukh","town",1567,283],["Malauth","town",1610,318],["Duhová rokle","site",1650,322],["Vaerluth","town",1689,310],["Citadela Felbarr","fort",1540,308],["Wolmadův tábor","town",1488,305],["Hrobky Dekona Thara","site",1469,342],["Čtvrtý vrch","peak",1206,331],["Zničené ruiny Selskartur","ruin",1174,343],["Tábor Černého havrana","site",1194,342],["Říční sráz","town",1208,371],["Panství na Brale","town",1304,389],["Heroldova držba","fort",1341,390],["Khervarr","town",1358,361],["Zymorvenův hrad","fort",1372,421],["Stříbroluní","city",1395,430],["Khelb","town",1430,403],["Jestřábí hnízdo","fort",1480,387],["Auvandel","town",1527,369],["Nesmé","town",1163,414],["Hvězdovrch","peak",1269,426],["Vrchol Stařec","peak",1179,462],["Rychlonaděj","town",1129,484],["Vznešená","peak",1448,439],["Opatství Ruky Paní Pohromy","temple",1432,453],["Lhuvenov","town",1459,475],["Chřibopád","town",1496,448],["Jalanthar","town",1555,455],["Veleháj","city",1409,484],["Sundabar","city",1591,408],["Nová bašta","town",1653,382],["Dalagarova dýka","peak",1701,371],["Sněžné Závěje","town",1740,337],["Baraskur","town",1737,377],["Rauvinský brod","town",1602,420],["Hora Thorog","peak",1713,458],["Telkounova věž","site",1696,473],["Hora Ieldruin","peak",1678,482],["Zakrnělé tůně","site",1528,477],["Mlžná Citadela","fort",1620,553],["Zapovězené podsvětí","ruin",1644,592]]},{"map":"harshnag","on":"sever","box":[536,40,1626,806],"runes":[[615,153,711,203],[592,340,664,363],[786,227,880,250],[1022,173,1154,223],[1239,135,1315,186],[1419,136,1541,189],[1365,269,1459,291],[726,306,844,360],[715,509,821,530],[723,507,813,530],[1008,348,1104,371],[934,453,1002,501],[1314,478,1400,501],[1327,384,1474,407],[1549,451,1657,473],[855,638,966,660],[1028,657,1108,679],[1400,549,1488,602],[1124,721,1218,744]]}];
 // Small shared helpers. build.js joins src/js/*.js, in its listed order,
 // into the page's one <script>, after the data constants.
@@ -619,7 +652,7 @@ function drawShape(s, parent, labels) {
 // frames of the closer maps.
 
 const placeById = Object.fromEntries(PLACES.map(p => [p.id, p]));
-const layers = Object.assign({ poznamky: true, nacrty: true }, JSON.parse(store.get('vrstvy') || '{}'));
+const layers = Object.assign({ poznamky: true, nacrty: true, cesta: false }, JSON.parse(store.get('vrstvy') || '{}'));
 
 function showTip(text, x, y) {
   const r = $('stage').getBoundingClientRect(), t = $('tip');
@@ -675,6 +708,7 @@ function drawMap() {
       t.style.pointerEvents = 'none';
     }
   }
+  drawJourney();
   drawOverlays();
   drawSketches();
   applyLayers();
@@ -683,6 +717,7 @@ function drawMap() {
 function applyLayers() {
   const here = view.map.id;
   $('g-areas').style.display = $('g-labels').style.display = layers.poznamky ? '' : 'none';
+  $('g-journey').style.display = $('g-way').style.display = layers.cesta ? '' : 'none';
   $('g-sketch').style.display = layers.nacrty ? '' : 'none';
   $('layer-sketch').hidden = !sketches.some(s => s.map === here);
   document.querySelectorAll('[data-layer]').forEach(i => { i.checked = layers[i.dataset.layer]; });
@@ -796,6 +831,10 @@ function fitNames() {
   const free = boxes => boxes.every(b => taken.every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]));
   const box = (x, y, w, h) => [x, y, x + w, y + h];
   if (layers.poznamky) for (const e of document.querySelectorAll('#g-labels [data-at],#g-areas [data-at]')) {
+    const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
+    taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
+  }
+  if (layers.cesta) for (const e of document.querySelectorAll('#g-journey [data-at]')) {
     const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
     taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
   }
@@ -1006,6 +1045,7 @@ function travel(from, left) {
 }
 
 // The sheet at the side: a place, the atlas, the story, search.
+// The journey's is in journey.js.
 
 const STATUS = { hotovo: 'Prozkoumáno', ztraceno: 'Předběhli nás', hledame: 'Ještě jsme tam nebyli' };
 let panelKind = null, panelFrom = null;
@@ -1136,6 +1176,136 @@ function setRunebar(open, remember) {
 function initRunebar() {
   setRunebar(beside() && store.get('runy') !== '0');
   $('runebar').addEventListener('click', e => { if (e.target.closest('a') && !beside()) setRunebar(false); });
+}
+
+// The way the party has come, in parts of different colours with arrows along
+// them, and who joined, died, came back or left at each stop. Off until the
+// visitor asks for it.
+
+const EVENTS = { // name in the legend, colour, sign
+  joined: ['Přidal se', 'zelen', 'M0-4.500V4.500M-4.500 0H4.500'],
+  died: ['Zemřel', 'rudka', 'M0-5.500V5.500M-3.500-2H3.500'],
+  back: ['Zemřel a vrátil se', 'zlato', 'M4-2.500A4.500 4.500 0 1 0 4.500 1M4.800-5.500V-2H1.300'],
+  left: ['Odešel nebo zmizel', 'modr', 'M-4.500 0H4.500M1-3.500L4.500 0 1 3.500'],
+};
+const MAP_UNITS_PER_MILE = 1.866; // measured on the scale printed on the Sever map
+const ARROW_EVERY = innerWidth <= 760 ? 100 : 48; // map units
+const stops = JOURNEY.flatMap((part, i) => part.stops.map(s => ({ ...s, part: i + 1, events: s.events || [], name: s.name || placeById[s.place].name, at: s.at || placeById[s.place].on.sever })));
+// Each stop with the points that lead to it from the one before.
+stops.forEach((s, i) => { s.n = i + 1; s.leg = i ? [stops[i - 1].at, ...(s.via || []), s.at] : null; });
+const legsOf = part => stops.filter(s => s.leg && (!part || s.part === part)).map(s => s.leg);
+const milesOf = part => Math.round(legsOf(part).reduce((sum, leg) => sum + leg.slice(1).reduce((d, p, i) => d + Math.hypot(p[0] - leg[i][0], p[1] - leg[i][1]), 0), 0) / MAP_UNITS_PER_MILE / 50) * 50;
+
+const eventSign = kind => `<svg class="event c-${EVENTS[kind][1]}" viewBox="-9 -9 18 18" aria-hidden="true"><circle r="9"/><path d="${EVENTS[kind][2]}"/></svg>`;
+const journeyHere = () => stops.length > 0 && view.map.id === 'sever';
+let journeyPart = 0; // the part that stands out; 0 is all of them
+
+function drawJourney() {
+  const way = $('g-way'); // the line runs under the names, the badges lie over them
+  way.replaceChildren(); $('g-journey').replaceChildren();
+  $('layer-journey').hidden = !journeyHere();
+  if (!journeyHere()) return;
+  JOURNEY.forEach((part, i) => {
+    const g = svgEl('g', { class: `part-${i + 1}`, 'data-part': i + 1 }, way), legs = legsOf(i + 1).map(leg => smoothPath(leg));
+    const d = legs.join('');
+    svgEl('path', { d, class: 'halo' }, g);
+    svgEl('path', { d, class: 'line' }, g);
+    legs.forEach(leg => drawArrows(leg, g));
+    svgEl('path', { d, class: 'grip' }, g);
+    clickable(g, part.title, () => { journeyPanel(); choosePart(i + 1); });
+  });
+  markPart();
+}
+
+// The badges of the chosen part and of where it set out from, or all of them.
+function drawBadges() {
+  const parent = $('g-journey'), shown = stops.filter((s, i) => !journeyPart || s.part === journeyPart || stops[i + 1]?.part === journeyPart);
+  parent.replaceChildren();
+  // One badge for a place, however many times the party has been there. Each
+  // number has the colour of its part, and is followed by what happened then.
+  for (const at of new Set(shown.map(s => s.at.join()))) {
+    const visits = shown.filter(s => s.at.join() === at), g = svgEl('g', { 'data-at': at }, parent), badge = svgEl('g', {}, g);
+    let x = 0;
+    for (const s of visits) {
+      const v = svgEl('g', { class: `part-${s.part}`, transform: `translate(${x} 0)` }, badge);
+      const text = svgEl('text', { y: 5 }, v);
+      text.textContent = s.n;
+      const w = Math.max(21, text.getComputedTextLength() + 11);
+      text.setAttribute('x', w / 2);
+      v.prepend(svgEl('rect', { y: -10.5, width: w, height: 21, rx: 10.5 }));
+      s.events.forEach(([kind], i) => {
+        const sign = svgEl('g', { class: `event c-${EVENTS[kind][1]}`, transform: `translate(${w + 10 + i * 19} 0)` }, v);
+        svgEl('circle', { r: 9 }, sign);
+        svgEl('path', { d: EVENTS[kind][2] }, sign);
+      });
+      x += w + s.events.length * 19 + 3;
+    }
+    const all = x - 3, [dx, dy] = { right: [15, 0], left: [-15 - all, 0], top: [-all / 2, -24], bottom: [-all / 2, 24] }[visits[0].side];
+    badge.setAttribute('transform', `translate(${dx} ${dy})`);
+    clickable(badge, `Naše cesta: ${visits[0].name}`, () => journeyPanel((visits.find(s => s.part === journeyPart) || visits[0]).n));
+    placeAt(g);
+  }
+}
+
+// Arrows evenly along a leg, at least one, clear of the badges at its ends.
+function drawArrows(d, parent) {
+  const path = svgEl('path', { d }), length = path.getTotalLength(), count = Math.max(1, Math.round(length / ARROW_EVERY));
+  for (let i = 0; i < count; i++) {
+    const at = (i + .5) / count * length, a = path.getPointAtLength(at - 2), b = path.getPointAtLength(at + 2);
+    const turn = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    svgEl('path', { d: 'M8.500 0L-6 7-3 0-6-7z', class: 'arrow', transform: `rotate(${turn})` }, svgEl('g', { 'data-at': `${(a.x + b.x) / 2},${(a.y + b.y) / 2}` }, parent));
+  }
+}
+
+function markPart() {
+  if (!journeyHere()) return;
+  drawBadges();
+  fitNames();
+  document.querySelectorAll('#overlay [data-part]').forEach(e => e.classList.toggle('faded', journeyPart > 0 && +e.dataset.part !== journeyPart));
+  document.querySelectorAll('#panel [data-choose]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.choose === journeyPart));
+}
+
+// Zooms to one part and fades the others; 0, or the same part again, is all of it.
+function choosePart(part) {
+  journeyPart = part === journeyPart ? 0 : part;
+  setLayer('cesta', true);
+  markPart();
+  if (!journeyHere()) return;
+  const all = legsOf(journeyPart).flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  zoomTo([Math.min(...xs) - 120, Math.min(...ys) - 60, Math.max(...xs) + 90, Math.max(...ys) + 110]); // clear of the boxes in the corners
+}
+
+let journeyWaiting = false; // to open once the big map is showing
+function openJourney() {
+  if (journeyHere()) return showJourney();
+  journeyWaiting = true;
+  go('sever');
+}
+function showJourney() {
+  journeyPart = 0;
+  journeyPanel();
+  choosePart(0);
+}
+
+function journeyPanel(n) {
+  openPanel('journey', `<h1>Naše cesta</h1><p class="kind">Zatím asi ${milesOf()} mil</p>
+    <ul class="legend">${Object.entries(EVENTS).map(([kind, [name]]) => `<li>${eventSign(kind)}${name}</li>`).join('')}</ul>
+    <p><button class="quiet" data-choose="0">Ukázat celou cestu</button></p>
+    ${JOURNEY.map((part, i) => `<section class="part-${i + 1}">
+      <button class="part" data-choose="${i + 1}"><b>${esc(part.title)}</b><small>${esc(part.chapters)}, asi ${milesOf(i + 1)} mil</small></button>
+      <ol class="stops">${stops.filter(s => s.part === i + 1).map(s => `<li id="stop-${s.n}"><button data-stop="${s.n}"><b>${s.n}</b><span>${esc(s.name)}</span></button>
+        ${s.text ? `<p>${esc(s.text)}</p>` : ''}${s.events.map(([kind, text]) => `<p>${eventSign(kind)}<span>${esc(text)}</span></p>`).join('')}</li>`).join('')}</ol></section>`).join('')}`);
+  markPart();
+  if (n) $(`stop-${n}`).scrollIntoView({ block: 'center' });
+}
+
+// From the list: show where the stop is.
+function showStop(n) {
+  if (!journeyHere()) return;
+  const s = stops[n - 1];
+  if (journeyPart && journeyPart !== s.part) { journeyPart = 0; markPart(); }
+  setLayer('cesta', true);
+  flyTo(s.at, true);
 }
 
 // Drawing mode. Sketches stay in this browser; "Zkopírovat náčrty" turns
@@ -1286,6 +1456,7 @@ function route() {
     if (innerWidth <= 760) hidePanel();
     flyTo([+point[1], +point[2]], true);
   } else hidePanel();
+  if (journeyWaiting) { journeyWaiting = false; showJourney(); }
   if (showBox) { zoomTo(showBox); showBox = null; }
   if (changed || point) travel(from, left); // once the panel has settled how much room there is
 }
@@ -1308,6 +1479,7 @@ const toggle = (kind, open) => () => panelKind === kind ? closePanel() : (setDra
 const ACTIONS = {
   atlas: toggle('atlas', atlasPanel),
   story: toggle('story', () => storyPanel()),
+  journey: toggle('journey', openJourney),
   runes: () => setRunebar($('runebar').hidden, true),
   search: toggle('search', searchPanel),
   draw: () => setDrawing(!draw.on),
@@ -1325,6 +1497,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.action) ACTIONS[b.dataset.action](b);
+  if (b.dataset.choose) choosePart(+b.dataset.choose);
+  if (b.dataset.stop) showStop(+b.dataset.stop);
   if (b.dataset.tool) { draw.tool = b.dataset.tool; renderDrawbar(); }
   if (b.dataset.color) { draw.color = b.dataset.color; renderDrawbar(); }
 });
@@ -1340,6 +1514,7 @@ addEventListener('hashchange', route);
 
 // No story published yet: nothing to open.
 document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
+document.querySelector('#tools [data-action=journey]').hidden = !JOURNEY.length;
 initView();
 initRunebar();
 initOverlays();

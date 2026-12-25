@@ -14,7 +14,7 @@ const server = require('http').createServer((req, res) => {
 });
 let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays'), RUNES = data('runes');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), JOURNEY = data('journey'), NAMES = data('names'), OVERLAYS = data('overlays'), RUNES = data('runes');
 
 (async () => {
   await new Promise(ready => server.listen(0, '127.0.0.1', ready));
@@ -115,6 +115,24 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
       await phone.tap('.found-runes a >> nth=0');
       await phone.waitForSelector('#runebar', { state: 'hidden' });
       await phone.waitForSelector('#panel', { state: 'visible' });
+    },
+    async 'our way: opens from any map, and its stops can be found'() {
+      const page = await open('#/luskan');
+      assert.equal(await page.isVisible('#tools [data-action=journey]'), JOURNEY.length > 0);
+      if (!JOURNEY.length) return;
+      await page.click('#tools [data-action=journey]');
+      await says(page, '#panel h1', 'Naše cesta');
+      await says(page, '#crumbs b', 'Sever');
+      assert.equal(await page.locator('.stops li').count(), JOURNEY.flatMap(p => p.stops).length);
+      await count(page, '#g-way .line', JOURNEY.length);
+      await page.click('[data-choose="2"]');
+      await count(page, '#g-way .faded', JOURNEY.length - 1);
+      await page.click('[data-choose="0"]');
+      await count(page, '#g-way .faded', 0);
+      await page.click('[data-stop="2"]');
+      await page.waitForSelector('.found', { state: 'attached' });
+      await page.uncheck('[data-layer=cesta]');
+      assert(await page.isHidden('#g-journey'));
     },
     async 'layers switch off and are remembered'() {
       const page = await open('#/sever');

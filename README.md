@@ -17,6 +17,7 @@ src/
     annotations.json       outlines and pins drawn over the maps
     story.json             the sessions (empty for now, which hides Příběh)
     runes.json             the nine giant runes: where found, what became of them
+    journey.json           the party's stops in order (empty hides Cesta)
     overlays.json          written by tools/align.js; don't edit it
     names.json             the big map's names, written by tools/lift.py
 tools/align.js         bends the closer maps to lie on the big one
@@ -49,6 +50,15 @@ same form as `annotations.json`. To publish one, add its place to
 `places.json`, then the row with `place` and a `label` position.
 A pin may have an `icon`: `mound`, `eye`, `tower`, `tree`,
 `flame`, `tomb` or `house`.
+
+## The party's way
+
+`journey.json` lists the parts of the journey, each with its own colour
+(`.part-1` and on in `styles.css`), and their stops in order: a `place` (or a
+`name` and `at`), the `side` its badge sits on, `via` (the points the line takes to
+get there from the stop before) and `events`: `joined`, `died`, `back` (died
+and returned) or `left`, each with its sentence. `text` is
+anything else worth a line.
 
 ## Laying one map over another
 

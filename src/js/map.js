@@ -2,7 +2,7 @@
 // frames of the closer maps.
 
 const placeById = Object.fromEntries(PLACES.map(p => [p.id, p]));
-const layers = Object.assign({ poznamky: true, nacrty: true }, JSON.parse(store.get('vrstvy') || '{}'));
+const layers = Object.assign({ poznamky: true, nacrty: true, cesta: false }, JSON.parse(store.get('vrstvy') || '{}'));
 
 function showTip(text, x, y) {
   const r = $('stage').getBoundingClientRect(), t = $('tip');
@@ -58,6 +58,7 @@ function drawMap() {
       t.style.pointerEvents = 'none';
     }
   }
+  drawJourney();
   drawOverlays();
   drawSketches();
   applyLayers();
@@ -66,6 +67,7 @@ function drawMap() {
 function applyLayers() {
   const here = view.map.id;
   $('g-areas').style.display = $('g-labels').style.display = layers.poznamky ? '' : 'none';
+  $('g-journey').style.display = $('g-way').style.display = layers.cesta ? '' : 'none';
   $('g-sketch').style.display = layers.nacrty ? '' : 'none';
   $('layer-sketch').hidden = !sketches.some(s => s.map === here);
   document.querySelectorAll('[data-layer]').forEach(i => { i.checked = layers[i.dataset.layer]; });

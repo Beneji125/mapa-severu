@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, ...p);
 const read = f => fs.readFileSync(at('src', f), 'utf8');
-const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'runes', 'draw', 'main'];
-const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', NAMES: 'names', RUNES: 'runes', STORY: 'story', OVERLAYS: 'overlays' };
+const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'runes', 'journey', 'draw', 'main'];
+const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', NAMES: 'names', RUNES: 'runes', STORY: 'story', JOURNEY: 'journey', OVERLAYS: 'overlays' };
 const data = Object.fromEntries(Object.entries(DATA).map(([k, f]) => [k, JSON.parse(read(`data/${f}.json`))]));
 
 const errors = [], bad = m => errors.push(m);
@@ -47,6 +47,15 @@ data.ANNOTATIONS.forEach((a, i) => {
 });
 for (const [map, rows] of Object.entries(data.NAMES)) for (const [name, , x, y] of rows) inside(map, [x, y], name);
 for (const s of data.STORY) for (const p of s.places) if (!places.has(p)) bad(`sezení "${s.id}": neznámé místo "${p}"`);
+if (data.JOURNEY.length > 5) bad('cesta: barev je jen pět, přidejte další ve styles.css');
+data.JOURNEY.flatMap(p => p.stops).forEach((s, i) => {
+  const what = `zastávka ${i + 1} (${s.place || s.name})`;
+  if (s.place && !places.get(s.place)?.on.sever) bad(`${what}: místo není na mapě "sever"`);
+  if (!s.place && !(s.name && s.at)) bad(`${what}: chybí místo, nebo název a poloha`);
+  if (!['left', 'right', 'top', 'bottom'].includes(s.side)) bad(`${what}: neznámá strana "${s.side}"`);
+  for (const p of [...(s.via || []), ...(s.at ? [s.at] : [])]) inside('sever', p, what);
+  for (const [kind] of s.events || []) if (!['joined', 'died', 'back', 'left'].includes(kind)) bad(`${what}: neznámá událost "${kind}"`);
+});
 for (const o of data.OVERLAYS) {
   const what = `překryv "${o.map}"`;
   if (!maps.has(o.map)) bad(`${what}: neznámá mapa`);

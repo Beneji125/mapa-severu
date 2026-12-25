@@ -84,6 +84,10 @@ function fitNames() {
     const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
     taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
   }
+  if (layers.cesta) for (const e of document.querySelectorAll('#g-journey [data-at]')) {
+    const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
+    taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
+  }
   for (const o of overlaysHere()) if (laid.on.includes(o.map)) for (const [x0, y0, x1, y1] of o.runes || []) taken.push([x0 / k, y0 / k, x1 / k, y1 / k]);
   // Names keep clear of every marker still to come, though a city's may cover a
   // lesser one. A marker there's no room for waits, with its name, for a closer look.

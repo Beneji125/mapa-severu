@@ -1,4 +1,5 @@
 // The sheet at the side: a place, the atlas, the story, search.
+// The journey's is in journey.js.
 
 const STATUS = { hotovo: 'Prozkoumáno', ztraceno: 'Předběhli nás', hledame: 'Ještě jsme tam nebyli' };
 let panelKind = null, panelFrom = null;

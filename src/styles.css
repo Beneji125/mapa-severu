@@ -176,6 +176,36 @@ body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 input[type=search],dialog input,dialog textarea{width:100%;padding:8px 11px;border:1px solid #a8925e;border-radius:4px;background:#f8f0d9;color:var(--ink)}
 #results{margin-top:10px}
 
+/* ── the party's way ── */
+/* one colour for each part of the journey, in order */
+.part-1{--part:#6a2a9c} .part-2{--part:#0c59a8} .part-3{--part:#b3124e} .part-4{--part:#c24d00} .part-5{--part:#006b75}
+#g-way .halo{stroke-width:calc(var(--k)*7.5px);stroke-opacity:.9}
+#g-way .line{stroke:var(--part);stroke-width:calc(var(--k)*3.8px)}
+#g-way .grip{fill:none;stroke:transparent;stroke-width:calc(var(--k)*16px)}
+#g-way .hit:hover .line,#g-way .hit:focus-visible .line{stroke-width:calc(var(--k)*5.5px)}
+.arrow{fill:var(--part);stroke:#fbf3dc;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
+#overlay .faded{opacity:.22}
+#g-journey rect{fill:var(--part);stroke:#fbf3dc;stroke-width:1.5}
+#g-journey text{font:700 15px Alegreya,serif;fill:#fbf3dc;text-anchor:middle}
+#g-journey .hit:hover rect,#g-journey .hit:focus-visible rect{stroke:#f0b94b;stroke-width:3}
+.part{display:block;width:100%;margin-top:18px;padding:7px 12px;border-radius:4px;background:var(--part);color:#fff6e0;text-align:left;line-height:1.25}
+.part b{display:block;font:800 19px/1.2 'Alegreya SC',serif}
+.part small{font-size:15px}
+.part:hover b{text-decoration:underline}
+.part[aria-pressed=true]{outline:3px solid #f0b94b}
+.event circle{fill:var(--c);stroke:#fbf3dc;stroke-width:1.5}
+.event path{fill:none;stroke:#fbf3dc;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#panel .event{flex:none;width:18px;height:18px;overflow:visible;transform:translateY(3px)}
+.legend{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:16px;margin:12px 0 16px}
+.legend li,.stops p{display:flex;gap:8px;align-items:flex-start}
+.stops{list-style:none}
+.stops li{padding:4px 0}
+.stops li+li{border-top:1px solid #cdba8d}
+.stops button{display:flex;align-items:baseline;gap:10px;width:100%;padding:5px 0;text-align:left}
+.stops button:hover span{color:#8d1c16;text-decoration:underline}
+.stops button b{flex:none;min-width:25px;text-align:center;border-radius:12px;background:var(--part);color:#fbf3dc;font-size:15px}
+#panel .stops p{margin:0 0 6px 35px;line-height:1.35}
+
 /* ── drawing ── */
 #drawbar{position:absolute;left:14px;bottom:14px;width:min(430px,calc(100% - 88px));background:var(--vellum);color:var(--ink);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:default}
 #drawbar button{padding:5px 12px;border-radius:4px;border:1px solid #a8925e}
