@@ -14,10 +14,16 @@ src/
   data/
     maps.json              the maps, their size and which map they belong to
     places.json            places: where each one is on every map it appears on
-    annotations.json       outlines, pins and routes drawn over the maps
+    annotations.json       outlines and pins drawn over the maps
     story.json             the sessions (empty for now, which hides Příběh)
     runes.json             the nine giant runes
-    gazetteer.json         names printed on the big map, for the search
+    overlays.json          written by tools/align.js; don't edit it
+    names.json             the big map's names, written by tools/lift.py
+tools/align.js         bends the closer maps to lie on the big one
+tools/alignment.json   the towns and landmarks that have to meet
+tools/lift.py          takes the printed names off the big map
+tools/erase.py         the same for the closer maps, when they're laid over it
+tools/original/        the big map as it was, with its names
 tests/smoke.js         opens the built page and uses it like a visitor
 ```
 
@@ -37,7 +43,29 @@ Fendelin building's name beside its dot instead of under it.
 In **Kreslit**, draw and press **Zkopírovat náčrty**. The copied rows have the
 same form as `annotations.json`. To publish one, add its place to
 `places.json`, then the row with `place` and a `label` position.
-A named route needs no place; give it `"layer": "trasy"`.
+A pin may have an `icon`: `mound`, `eye`, `tower`, `tree`,
+`flame`, `tomb` or `house`.
+
+## Laying one map over another
+
+`tools/alignment.json` lists the same towns, landmarks, roads and rivers on both
+maps, and the outline each laid map fades out at. To
+improve a fit or add a map, edit it, run `node tools/align.js` (needs
+Playwright; it writes `docs/maps/over/` and `overlays.json`), then `node build.js`.
+
+A map with `"names": true` is laid without its printed names, which the site
+draws itself. Its clean picture and the names are in `tools/clean/`; `tools/erase.py`
+makes the picture.
+
+## Names on the big map
+
+The site draws them, so each is there once however many maps are laid over it.
+To correct one, edit `tools/clean/sever.json` and run `python3 tools/lift.py`,
+then `node tools/align.js` and `node build.js`. Where the same place is spelled
+differently on two maps, `ALIAS` in `src/js/overlay.js` says so.
+
+A mound that a closer map prints sits, on the big map, where that map puts it;
+`align.js` prints the spots. The others follow Harshnag's map.
 
 ## Hosting
 

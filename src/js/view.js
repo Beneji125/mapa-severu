@@ -35,6 +35,7 @@ function applyView() {
   view.k = Math.pow(clampNum(view.scale / fitScale(), 1, 8), 0.3) * clampNum(W / 1100, 0.72, 1) / view.scale;
   $('overlay').style.setProperty('--k', view.k);
   document.querySelectorAll('#overlay [data-at]').forEach(placeAt);
+  fitNames();
 }
 
 function placeAt(el) {
@@ -124,12 +125,14 @@ function initView() {
 
   stage.addEventListener('wheel', e => {
     if (ui(e)) return;
+    endTravel();
     e.preventDefault();
     const r = stage.getBoundingClientRect();
     if (e.deltaY) zoomAt(wheelFactor(e), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
 
   stage.addEventListener('pointerdown', e => {
+    endTravel();
     if (ui(e) || (e.pointerType === 'mouse' && e.button > 1)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     justPanned = false;

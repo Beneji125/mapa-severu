@@ -3,11 +3,22 @@
 const { chromium } = require('playwright');
 const assert = require('assert');
 const path = require('path');
-const URL = 'file://' + path.join(__dirname, '../docs/index.html');
+const fs = require('fs');
+// Served, not opened as a file: from file:// Chromium sometimes forgets
+// localStorage on a reload, which the real site never does.
+const DOCS = path.join(__dirname, '../docs');
+const TYPES = { '.html': 'text/html', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = require('http').createServer((req, res) => {
+  const file = path.join(DOCS, path.normalize(req.url.split('?')[0]));
+  fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'text/plain' }); res.end(body); });
+});
+let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES = data('annotations');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays');
 
 (async () => {
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  URL = `http://127.0.0.1:${server.address().port}/index.html`;
   const browser = await chromium.launch();
   const problems = [];
   const open = async (hash = '', options = {}) => {
@@ -87,11 +98,58 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     },
     async 'layers switch off and are remembered'() {
       const page = await open('#/sever');
-      await page.uncheck('[data-layer=poznamky]'); await page.check('[data-layer=trasy]');
+      await page.uncheck('[data-layer=poznamky]');
       assert(await page.isHidden('#g-labels'));
       await page.reload();
       assert(await page.isHidden('#g-labels'));
-      assert.equal(await page.locator('#g-routes .route').count(), NOTES.filter(a => a.map === 'sever' && a.type === 'route').length);
+    },
+    async 'the big map has its names, each once whatever is laid over it'() {
+      const page = await open('#/sever');
+      const drawn = () => page.$$eval('#g-names > g', all => all.map(g => [g.textContent, g.classList[0], ...g.dataset.at.split(',').map(Number), g.lastChild.style.display !== 'none']));
+      const alone = await drawn();
+      assert.equal(new Set(alone.map(n => n[0])).size, new Set(NAMES.sever.map(n => n[0])).size);
+      assert(alone.filter(n => n[4]).length > 60);
+      for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
+      const all = await drawn();
+      for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) assert(a[0] !== b[0] || Math.hypot(a[2] - b[2], a[3] - b[3]) > 100, `${a[0]} is there twice`);
+    },
+    async 'maps can be laid over the big one, and stay on'() {
+      const page = await open('#/harshnag');
+      await page.click('#lay-over');
+      await says(page, '#crumbs b', 'Sever');
+      const loaded = () => page.waitForFunction(() => { const i = document.querySelectorAll('#laid img'); return i.length === 1 && i[0].naturalWidth > 0; });
+      await loaded();
+      await page.fill('[data-strength=harshnag]', '40');
+      assert.equal(await page.$eval('[data-laid=harshnag]', e => e.style.opacity), '0.4');
+      await page.reload(); await loaded();
+      assert.equal(await page.$eval('[data-laid=harshnag]', e => e.style.opacity), '0.4');
+      await page.check('[data-over=stribrne-pomezi]');
+      await page.fill('[data-strength=stribrne-pomezi]', '80');
+      assert.deepEqual(await page.$$eval('#laid img', all => all.map(i => i.style.opacity)), ['0.8', '0.4'], 'each its own');
+      await page.uncheck('[data-over=stribrne-pomezi]');
+      await page.uncheck('[data-over=harshnag]');
+      await count(page, '#laid img', 0);
+      for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
+      await count(page, '#laid img', OVERLAYS.length);
+      const shown = () => page.$$eval('#g-names text', all => all.filter(t => t.style.display !== 'none').length);
+      const few = await shown();
+      assert(few > 0 && few < OVERLAYS.flatMap(o => o.names || []).length, 'only the names there is room for');
+      for (let i = 0; i < 3; i++) await page.click('[data-action=zoom-in]');
+      assert(await shown() > few, 'more names when closer');
+    },
+    async 'travelling between maps ends cleanly, or when interrupted'() {
+      const page = await open('#/sever');
+      const sheet = state => page.waitForSelector('#travel', { state });
+      for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'mirabar', 'sever', 'mornbrynuv-stit', 'harshnag', 'sever']) {
+        await page.evaluate(id => { location.hash = `#/${id}`; }, id);
+        await sheet('visible');
+        await sheet('hidden');
+        await says(page, '#crumbs b', MAPS.find(m => m.id === id).name);
+      }
+      await page.evaluate(() => { location.hash = '#/fendelin'; });
+      await sheet('visible');
+      await page.mouse.move(640, 400); await page.mouse.down(); await page.mouse.up();
+      assert(await page.isHidden('#travel'));
     },
     async 'sketching: draw, name, keep, copy, undo'() {
       const page = await open('#/sever', { permissions: ['clipboard-read', 'clipboard-write'] });
@@ -134,6 +192,7 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     try { await run(); console.log('ok   ' + name); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.stack}`); }
   }));
   await browser.close();
+  server.close();
   problems.forEach(p => console.log('error ' + p));
   process.exit(failed || problems.length ? 1 : 0);
 })();

@@ -23,7 +23,7 @@ function route() {
   }
   const id = mapById[first] ? first : 'sever', place = placeById[second];
   const point = /^@(\d+),(\d+)$/.exec(second || '');
-  const changed = !view.map || currentMapId !== id;
+  const changed = !view.map || currentMapId !== id, from = snapshot(), left = from && changed ? leaving() : null;
   if (changed) showMap(id);
   if (place && place.on[view.map.id]) {
     placePanel(place);
@@ -34,6 +34,8 @@ function route() {
     if (innerWidth <= 760) hidePanel();
     flyTo([+point[1], +point[2]], true);
   } else hidePanel();
+  if (showBox) { zoomTo(showBox); showBox = null; }
+  if (changed || point) travel(from, left); // once the panel has settled how much room there is
 }
 
 function showMap(id) {
@@ -61,6 +63,7 @@ const ACTIONS = {
   'zoom-out': () => zoomStep(1 / 1.5),
   'zoom-home': () => goHome(),
   undo: undoSketch,
+  'lay-over': layOverParent,
   'copy-sketch': btn => sketches.length ? copyText(btn, sketchText(), 'Zkopírováno') : ($('draw-hint').textContent = 'Zatím tu není žádný náčrt.'),
   'copy-link': btn => copyText(btn, location.href, 'Zkopírováno'),
 };
@@ -85,6 +88,7 @@ addEventListener('hashchange', route);
 // No story published yet: nothing to open.
 document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
 initView();
+initOverlays();
 route();
 // Lettering is measured to place the ticks, so measure again in the real font.
 document.fonts?.ready.then(() => { drawMap(); applyView(); });

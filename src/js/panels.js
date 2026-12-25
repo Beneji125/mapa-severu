@@ -40,10 +40,6 @@ function placePanel(p) {
   highlightPlace(p.id);
 }
 
-function openRoute(a) {
-  openPanel('route', `<h1>${esc(a.name)}</h1><p class="kind">Trasa</p><p>${esc(a.note || '')}</p>`);
-}
-
 function atlasPanel() {
   const groups = [...new Set(MAPS.map(m => m.group))];
   openPanel('atlas', '<h1>Mapy</h1>' + groups.map(g => `<h2>${esc(g)}</h2><div class="cards">${MAPS.filter(m => m.group === g).map(m =>
@@ -77,6 +73,9 @@ function searchPanel() {
   q.focus();
 }
 
+// The big map's names, without those the site has a place for or repeats along a river.
+const printedOnce = NAMES.sever.filter((n, i, all) => all.findIndex(m => m[0] === n[0]) === i && !PLACES.some(p => p.name === n[0] && p.on.sever) && !MAPS.some(m => m.name === n[0]));
+
 function searchResults(query) {
   const words = plain(query).split(/\s+/).filter(Boolean);
   if (!words.length) return '';
@@ -84,7 +83,7 @@ function searchResults(query) {
   const rows = [
     ...PLACES.filter(p => hit(p.name)).map(p => [p.name, p.kind, `href="#/${homeMapOf(p)}/${p.id}"`]),
     ...MAPS.filter(m => hit(m.name)).map(m => [m.name, 'Mapa', `href="#/${m.id}"`]),
-    ...GAZETTEER.filter(g => hit(g[0])).map(g => [g[0], 'Na mapě Severu', `href="#/sever/@${g[1]},${g[2]}"`]),
+    ...printedOnce.filter(n => hit(n[0])).map(n => [n[0], 'Na mapě Severu', `href="#/sever/@${n[2]},${n[3]}"`]),
     ...STORY.filter(s => hit(`${s.title} ${s.text.join(' ')}`)).map(s => [s.title, s.label, `href="#/pribeh/${s.id}"`]),
   ].slice(0, 40);
   return rows.length ? rows.map(([a, b, link]) => `<li><a ${link}><span>${esc(a)}</span><small>${esc(b)}</small></a></li>`).join('') : '<li><p>Nic takového tu není.</p></li>';
