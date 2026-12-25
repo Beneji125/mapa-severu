@@ -35,7 +35,6 @@
   {"id": "fe-spici-obr", "name": "Spící obr", "kind": "Fendelin", "on": {"fendelin": [1631, 794]}},
   {"id": "fe-lvi-stit", "name": "Lví štít", "kind": "Fendelin", "on": {"fendelin": [925, 990]}, "side": "left"},
   {"id": "fe-radnice", "name": "Radnice", "kind": "Fendelin", "on": {"fendelin": [1154, 966]}, "side": "right"},
-  {"id": "fe-drevar", "name": "Truhlář", "kind": "Fendelin", "on": {"fendelin": [1046, 1113]}, "side": "right"},
   {"id": "fe-burza", "name": "Hornická burza", "kind": "Fendelin", "on": {"fendelin": [881, 1247]}, "side": "left"},
   {"id": "ja-1", "name": "Jartarský důl", "kind": "Jartar", "on": {"jartar": [1824, 768]}, "num": 1},
   {"id": "ja-2", "name": "Síň Vodobarona", "kind": "Jartar", "on": {"jartar": [2096, 1198]}, "num": 2},
