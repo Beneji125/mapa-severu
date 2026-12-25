@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mapa Severu</title>
-<meta name="description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta name="description" content="Interaktivní mapa Severu naší družiny.">
 <meta name="theme-color" content="#16211f">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://beneji125.github.io/mapa-severu/">
 <meta property="og:title" content="Mapa Severu">
-<meta property="og:description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta property="og:description" content="Interaktivní mapa Severu naší družiny.">
 <meta property="og:image" content="https://beneji125.github.io/mapa-severu/nahled.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2316211f'/><path d='M16 4l4 12-4 12-4-12z' fill='%23ecdfbf'/><path d='M16 4l4 12h-8z' fill='%23b3261e'/></svg>">
@@ -834,7 +834,7 @@ function route() {
   let parts = [];
   try { parts = decodeURIComponent(location.hash).replace(/^#\/?/, '').split('/'); } catch { /* a mangled link: the big map */ }
   const [first, second] = parts;
-  if (first === 'pribeh') {
+  if (first === 'pribeh' && STORY.length) {
     if (!view.map) showMap('sever');
     storyPanel(second);
     return;
@@ -900,6 +900,8 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash) route(); });
 addEventListener('hashchange', route);
 
+// No story published yet: nothing to open.
+document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
 initView();
 route();
 // Lettering is measured to place the ticks, so measure again in the real font.

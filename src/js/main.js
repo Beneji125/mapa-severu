@@ -16,7 +16,7 @@ function route() {
   let parts = [];
   try { parts = decodeURIComponent(location.hash).replace(/^#\/?/, '').split('/'); } catch { /* a mangled link: the big map */ }
   const [first, second] = parts;
-  if (first === 'pribeh') {
+  if (first === 'pribeh' && STORY.length) {
     if (!view.map) showMap('sever');
     storyPanel(second);
     return;
@@ -82,6 +82,8 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash) route(); });
 addEventListener('hashchange', route);
 
+// No story published yet: nothing to open.
+document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
 initView();
 route();
 // Lettering is measured to place the ticks, so measure again in the real font.

@@ -1,7 +1,6 @@
 # Mapa Severu
 
-An interactive map of the North and our party's story so far. The site is in
-Czech. It is one static page with no server and no dependencies.
+An interactive map of the North for our party. The site is in Czech. It is one static page with no server and no dependencies.
 
 ## Layout
 
@@ -16,7 +15,7 @@ src/
     maps.json              the maps, their size and which map they belong to
     places.json            places: where each one is on every map it appears on
     annotations.json       outlines, pins and routes drawn over the maps
-    story.json             the sessions
+    story.json             the sessions (empty for now, which hides Příběh)
     runes.json             the nine giant runes
     gazetteer.json         names printed on the big map, for the search
 tests/smoke.js         opens the built page and uses it like a visitor

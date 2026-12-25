@@ -81,6 +81,7 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     async 'story and runes'() {
       const page = await open('#/pribeh');
       assert.equal(await page.locator('.session').count(), STORY.length);
+      assert.equal(await page.isVisible('#tools [data-action=story]'), STORY.length > 0);
       await page.click('#tools [data-action=runes]');
       assert.equal(await page.locator('.runes .got').count(), PLACES.filter(p => p.rune).length);
     },
