@@ -124,12 +124,14 @@ function initView() {
 
   stage.addEventListener('wheel', e => {
     if (ui(e)) return;
+    endTravel();
     e.preventDefault();
     const r = stage.getBoundingClientRect();
     if (e.deltaY) zoomAt(wheelFactor(e), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
 
   stage.addEventListener('pointerdown', e => {
+    endTravel();
     if (ui(e) || (e.pointerType === 'mouse' && e.button > 1)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     justPanned = false;

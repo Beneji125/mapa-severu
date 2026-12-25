@@ -1,0 +1,106 @@
+[
+  {
+    "map": "okoli-fendelinu", "on": "sever", "crop": [80, 130, 2160, 3010],
+    "marks": [],
+    "towns": [
+      ["Letohrad", 507, 1516, 655, 585],
+      ["Fendelin", 1279, 2395, 784, 748],
+      ["Leilon", 939, 2683, 726, 774],
+      ["Žárná hora", 777, 927, 692, 497]
+    ],
+    "land": [
+      ["les: zářez u hor", 778, 817, 701, 448],
+      ["les: severovýchodní cíp", 1233, 630, 776, 440],
+      ["les: východ", 1808, 1100, 874, 525],
+      ["les: zátoka", 1692, 1308, 850, 552],
+      ["les: východní cíp", 1903, 1500, 887, 577],
+      ["les: jižní cíp", 1217, 2017, 772, 671],
+      ["odbočka z Vysoké silnice", 892, 2287, 720, 705],
+      ["odbočka na Fendelin", 1183, 2203, 765, 695],
+      ["Hvozd kamenné zahrady", 1642, 2892, 832, 796]
+    ]
+  },
+  {
+    "map": "dessarinske-udoli", "on": "sever", "crop": [50, 48, 1132, 1455],
+    "marks": [],
+    "towns": [
+      ["Trojkanec", 418, 238, 977, 628],
+      ["Jartar", 697, 230, 1070, 643],
+      ["Západní most", 380, 572, 972, 740],
+      ["Kamenný most", 631, 727, 1041, 773],
+      ["Beliard", 689, 749, 1057, 797],
+      ["Červený Modřín", 350, 939, 950, 852],
+      ["Loďařský hostinec", 498, 1216, 1003, 938],
+      ["Drakotvrz", 536, 1240, 1023, 948],
+      ["Zlatopole", 461, 1393, 995, 993],
+      ["Amphail", 194, 1390, 920, 980]
+    ],
+    "land": []
+  },
+  {
+    "map": "stribrne-pomezi", "on": "sever", "loose": 0.006, "crop": [28, 30, 1484, 1050],
+    "marks": ["kamenisko", "prakamen", "beorunova-studna"],
+    "towns": [
+      ["Stříbroluní", 563, 743, 1395, 430],
+      ["Veleháj", 591, 907, 1409, 484],
+      ["Sundabar", 1051, 665, 1591, 408],
+      ["Citadela Felbarr", 933, 506, 1540, 308],
+      ["Citadela Adbar", 1302, 253, 1805, 258],
+      ["Nová bašta", 1150, 642, 1653, 382],
+      ["Jestřábí hnízdo", 744, 671, 1480, 387],
+      ["Jalantar", 931, 820, 1555, 455],
+      ["Olostinovo panství", 587, 1016, 1348, 546],
+      ["Nesmé", 120, 751, 1163, 414],
+      ["Říční sráz", 200, 644, 1208, 371],
+      ["Hrad Zymorven", 510, 729, 1307, 389],
+      ["Kamenice", 145, 516, 1281, 332],
+      ["Mitrilová síň", 212, 528, 1290, 321],
+      ["Tvrz Předpeklí", 1191, 936, 1727, 545]
+    ],
+    "land": [
+      ["les: jižní cíp", 403, 655, 1322, 385],
+      ["les: řeka vytéká", 728, 348, 1455, 250],
+      ["les: druhý cíp", 877, 423, 1509, 268],
+      ["les: severozápad", 620, 60, 1405, 145],
+      ["les: západ", 391, 474, 1311, 310],
+      ["les: východ", 1230, 282, 1690, 235]
+    ]
+  },
+  {
+    "map": "harshnag", "on": "sever", "crop": [70, 125, 1372, 965], "ink": true,
+    "marks": ["havrani-skala", "morgurova-mohyla", "les-tvari", "pazourek", "strom-praotce", "kamenisko", "prakamen", "beorunova-studna", "velecervova-jeskyne", "oko-vseotce", "bilozar"],
+    "towns": [
+      ["Letohrad", 201, 720, 655, 585],
+      ["Trojkanec", 598, 793, 977, 628],
+      ["Jartar", 703, 782, 1070, 643],
+      ["Dlouhé sedlo", 528, 590, 912, 490],
+      ["Luskan", 140, 476, 605, 371],
+      ["Mirabar", 416, 341, 827, 268],
+      ["Stříbroluní", 1123, 529, 1395, 430],
+      ["Veleháj", 1139, 601, 1409, 484]
+    ],
+    "land": [
+      ["odbočka z Vysoké silnice", 285, 862, 720, 705],
+      ["Stínový les: západ", 484, 463, 881, 325],
+      ["Stínový les: jih", 541, 508, 930, 383],
+      ["Stínový les: sever", 673, 302, 1047, 206],
+      ["Stínový les: východ", 835, 380, 1174, 275],
+      ["Stínový les: jihovýchod", 848, 452, 1178, 340],
+      ["Zelený les: sever", 239, 461, 682, 369],
+      ["Zelený les: zářez", 271, 586, 701, 448],
+      ["Zelený les: severovýchodní cíp", 359, 556, 776, 440],
+      ["Zelený les: východ", 468, 641, 874, 525],
+      ["Zelený les: zátoka", 436, 674, 850, 552],
+      ["Zelený les: východní cíp", 480, 713, 887, 577],
+      ["Zelený les: jižní cíp", 355, 816, 772, 671],
+      ["Měsíční les: jižní cíp", 1012, 499, 1322, 385],
+      ["Měsíční les: západ", 1008, 425, 1309, 331],
+      ["Měsíční les: severozápad", 1151, 216, 1405, 145],
+      ["Měsíční les: řeka vytéká", 1210, 328, 1455, 250],
+      ["Měsíční les: druhý cíp", 1262, 371, 1509, 268],
+      ["Vysoký hvozd: severozápad", 1137, 631, 1401, 514],
+      ["Vysoký hvozd: zářez", 1248, 666, 1511, 535],
+      ["Vysoký hvozd: západ", 898, 835, 1207, 672]
+    ]
+  }
+]

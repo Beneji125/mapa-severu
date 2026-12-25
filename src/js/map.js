@@ -24,7 +24,7 @@ function clickable(g, name, open) {
 }
 
 function drawMap() {
-  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-places', 'g-labels', 'g-live']) $(id).replaceChildren();
+  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-places', 'g-marks', 'g-labels', 'g-live']) $(id).replaceChildren();
   const here = view.map.id;
 
   for (const m of MAPS.filter(m => m.parent === here && m.frame)) {
@@ -58,6 +58,7 @@ function drawMap() {
       t.style.pointerEvents = 'none';
     }
   }
+  drawOverlays();
   drawSketches();
   applyLayers();
 }

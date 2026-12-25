@@ -3,11 +3,22 @@
 const { chromium } = require('playwright');
 const assert = require('assert');
 const path = require('path');
-const URL = 'file://' + path.join(__dirname, '../docs/index.html');
+const fs = require('fs');
+// Served, not opened as a file: from file:// Chromium sometimes forgets
+// localStorage on a reload, which the real site never does.
+const DOCS = path.join(__dirname, '../docs');
+const TYPES = { '.html': 'text/html', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = require('http').createServer((req, res) => {
+  const file = path.join(DOCS, path.normalize(req.url.split('?')[0]));
+  fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'text/plain' }); res.end(body); });
+});
+let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES = data('annotations');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES = data('annotations'), OVERLAYS = data('overlays');
 
 (async () => {
+  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+  URL = `http://127.0.0.1:${server.address().port}/index.html`;
   const browser = await chromium.launch();
   const problems = [];
   const open = async (hash = '', options = {}) => {
@@ -93,6 +104,37 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
       assert(await page.isHidden('#g-labels'));
       assert.equal(await page.locator('#g-routes .route').count(), NOTES.filter(a => a.map === 'sever' && a.type === 'route').length);
     },
+    async 'maps can be laid over the big one, and stay on'() {
+      const page = await open('#/harshnag');
+      await page.click('#lay-over');
+      await says(page, '#crumbs b', 'Sever');
+      const loaded = () => page.waitForFunction(() => { const i = document.querySelectorAll('#laid img'); return i.length === 1 && i[0].naturalWidth > 0; });
+      await loaded();
+      const giants = OVERLAYS.find(o => o.map === 'harshnag');
+      await count(page, '#g-marks .at-mark', Object.keys(giants.marks).length);
+      await page.fill('#strength', '40');
+      assert.equal(await page.$eval('#laid', e => e.style.opacity), '0.4');
+      await page.reload(); await loaded();
+      assert.equal(await page.$eval('#laid', e => e.style.opacity), '0.4');
+      await page.uncheck('[data-over=harshnag]');
+      await count(page, '#laid img', 0);
+      for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
+      await count(page, '#laid img', OVERLAYS.length);
+    },
+    async 'travelling between maps ends cleanly, or when interrupted'() {
+      const page = await open('#/sever');
+      const sheet = state => page.waitForSelector('#travel', { state });
+      for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'harshnag', 'sever']) {
+        await page.evaluate(id => { location.hash = `#/${id}`; }, id);
+        await sheet('visible');
+        await sheet('hidden');
+        await says(page, '#crumbs b', MAPS.find(m => m.id === id).name);
+      }
+      await page.evaluate(() => { location.hash = '#/fendelin'; });
+      await sheet('visible');
+      await page.mouse.move(640, 400); await page.mouse.down(); await page.mouse.up();
+      assert(await page.isHidden('#travel'));
+    },
     async 'sketching: draw, name, keep, copy, undo'() {
       const page = await open('#/sever', { permissions: ['clipboard-read', 'clipboard-write'] });
       await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.copied = t; }; });
@@ -134,6 +176,7 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     try { await run(); console.log('ok   ' + name); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.stack}`); }
   }));
   await browser.close();
+  server.close();
   problems.forEach(p => console.log('error ' + p));
   process.exit(failed || problems.length ? 1 : 0);
 })();

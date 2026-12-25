@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, ...p);
 const read = f => fs.readFileSync(at('src', f), 'utf8');
-const JS = ['util', 'view', 'shapes', 'map', 'panels', 'draw', 'main'];
-const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', GAZETTEER: 'gazetteer', RUNES: 'runes', STORY: 'story' };
+const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'draw', 'main'];
+const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', GAZETTEER: 'gazetteer', RUNES: 'runes', STORY: 'story', OVERLAYS: 'overlays' };
 const data = Object.fromEntries(Object.entries(DATA).map(([k, f]) => [k, JSON.parse(read(`data/${f}.json`))]));
 
 const errors = [], bad = m => errors.push(m);
@@ -40,6 +40,13 @@ data.ANNOTATIONS.forEach((a, i) => {
 });
 for (const [name, x, y] of data.GAZETTEER) inside('sever', [x, y], name);
 for (const s of data.STORY) for (const p of s.places) if (!places.has(p)) bad(`sezení "${s.id}": neznámé místo "${p}"`);
+for (const o of data.OVERLAYS) {
+  const what = `překryv "${o.map}"`;
+  if (!maps.has(o.map)) bad(`${what}: neznámá mapa`);
+  inside(o.on, o.box.slice(0, 2), what); inside(o.on, o.box.slice(2), what);
+  for (const [p, xy] of Object.entries(o.marks)) { if (!places.has(p)) bad(`${what}: neznámé místo "${p}"`); inside(o.on, xy, what); }
+  if (!fs.existsSync(at('docs/maps/over', `${o.map}.webp`))) bad(`chybí docs/maps/over/${o.map}.webp`);
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 
 // "<" is escaped so no text could ever close the <script>.
@@ -51,6 +58,7 @@ const uri = (f, type) => `data:${type};base64,${fs.readFileSync(f).toString('bas
 if (flag > 0) {
   const dir = process.argv[flag + 2] || at('docs/maps'), images = {};
   for (const m of data.MAPS) { images['t-' + m.id] = uri(at(`docs/maps/thumbs/${m.id}.webp`), 'image/webp'); if (!m.view) images[m.id] = uri(path.join(dir, `${m.id}.webp`), 'image/webp'); }
+  for (const o of data.OVERLAYS) images['o-' + o.map] = uri(at(`docs/maps/over/${o.map}.webp`), 'image/webp');
   constants += `\nconst IMAGES = ${json(images)};`;
   css = css.replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(${uri(at('docs', f), 'font/woff2')})`);
 }

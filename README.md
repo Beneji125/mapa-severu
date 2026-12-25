@@ -17,7 +17,10 @@ src/
     annotations.json       outlines, pins and routes drawn over the maps
     story.json             the sessions (empty for now, which hides Příběh)
     runes.json             the nine giant runes
+    overlays.json          written by tools/align.js; don't edit it
     gazetteer.json         names printed on the big map, for the search
+tools/align.js         bends the closer maps to lie on the big one
+tools/alignment.json   the towns and landmarks that have to meet
 tests/smoke.js         opens the built page and uses it like a visitor
 ```
 
@@ -38,6 +41,13 @@ In **Kreslit**, draw and press **Zkopírovat náčrty**. The copied rows have th
 same form as `annotations.json`. To publish one, add its place to
 `places.json`, then the row with `place` and a `label` position.
 A named route needs no place; give it `"layer": "trasy"`.
+
+## Laying one map over another
+
+`tools/alignment.json` lists the same towns and landmarks on both maps. To
+improve a fit or add a map, edit it, run `node tools/align.js` (needs
+Playwright; it writes `docs/maps/over/` and `overlays.json`), then `node build.js`.
+Also run it after moving a place it lists under `marks`.
 
 ## Hosting
 

@@ -1,0 +1,6 @@
+[
+  {"map":"okoli-fendelinu","on":"sever","box":[573,258,958,832],"marks":{}},
+  {"map":"dessarinske-udoli","on":"sever","box":[848,547,1232,1070],"marks":{}},
+  {"map":"stribrne-pomezi","on":"sever","box":[1047,120,1993,640],"marks":{"kamenisko":[1604,492],"prakamen":[1411,302],"beorunova-studna":[1476,213]}},
+  {"map":"harshnag","on":"sever","box":[538,41,1628,805],"marks":{"havrani-skala":[653,231],"morgurova-mohyla":[783,372],"les-tvari":[768,550],"pazourek":[1174,764],"strom-praotce":[1437,619],"kamenisko":[1547,497],"prakamen":[1425,259],"beorunova-studna":[1491,169],"velecervova-jeskyne":[1088,156],"oko-vseotce":[1277,118],"bilozar":[1056,391]}}
+]
