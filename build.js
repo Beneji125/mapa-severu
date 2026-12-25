@@ -1,0 +1,63 @@
+// Joins src/ into docs/index.html, the page GitHub Pages serves, after
+// checking the data for mistakes that would only show up in the browser.
+//   node build.js                     the site
+//   node build.js --preview out.html  one self-contained file, to look at
+const fs = require('fs'), path = require('path');
+const at = (...p) => path.join(__dirname, ...p);
+const read = f => fs.readFileSync(at('src', f), 'utf8');
+const JS = ['util', 'view', 'shapes', 'map', 'panels', 'draw', 'main'];
+const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', GAZETTEER: 'gazetteer', RUNES: 'runes', STORY: 'story' };
+const data = Object.fromEntries(Object.entries(DATA).map(([k, f]) => [k, JSON.parse(read(`data/${f}.json`))]));
+
+const errors = [], bad = m => errors.push(m);
+const maps = new Map(data.MAPS.map(m => [m.id, m])), places = new Map(data.PLACES.map(p => [p.id, p]));
+const unique = (rows, what) => { const seen = new Set(); rows.forEach(r => { if (seen.has(r.id)) bad(`${what} "${r.id}" je tam dvakrát`); seen.add(r.id); }); };
+const inside = (map, [x, y], what) => {
+  const m = maps.get(map);
+  if (!m || !m.w) return bad(`${what}: neznámá mapa "${map}"`);
+  if (!(x >= 0 && y >= 0 && x <= m.w && y <= m.h)) bad(`${what}: bod ${x},${y} je mimo mapu "${map}"`);
+};
+unique(data.MAPS, 'mapa'); unique(data.PLACES, 'místo'); unique(data.STORY, 'sezení');
+for (const m of data.MAPS) {
+  if (m.parent && !maps.has(m.parent)) bad(`mapa "${m.id}": neznámá nadřazená mapa "${m.parent}"`);
+  if (m.view && !maps.has(m.view)) bad(`mapa "${m.id}": neznámá mapa "${m.view}"`);
+  for (const f of [`maps/thumbs/${m.id}.webp`, ...(m.view ? [] : [`maps/${m.id}.webp`])]) if (!fs.existsSync(at('docs', f))) bad(`chybí docs/${f}`);
+}
+for (const p of data.PLACES) {
+  if (!Object.keys(p.on).length) bad(`místo "${p.id}" není na žádné mapě`);
+  for (const [m, xy] of Object.entries(p.on)) inside(m, xy, `místo "${p.id}"`);
+  if (p.opens && !maps.has(p.opens)) bad(`místo "${p.id}" otevírá neznámou mapu "${p.opens}"`);
+  if (p.rune && !data.RUNES.includes(p.rune)) bad(`místo "${p.id}": neznámá runa "${p.rune}"`);
+  if (p.status && !['hotovo', 'ztraceno', 'hledame'].includes(p.status)) bad(`místo "${p.id}": neznámý stav "${p.status}"`);
+}
+data.ANNOTATIONS.forEach((a, i) => {
+  const what = `poznámka ${i + 1} (${a.place || a.name})`;
+  if (a.place && !places.has(a.place)) bad(`${what}: neznámé místo`);
+  if (!a.place && !a.name) bad(`${what}: chybí název`);
+  if (!['area', 'pin', 'route', 'label', 'free'].includes(a.type)) bad(`${what}: neznámý druh "${a.type}"`);
+  if (!['rudka', 'modr', 'zelen', 'zlato', 'inkoust'].includes(a.color)) bad(`${what}: neznámá barva "${a.color}"`);
+  a.pts.forEach(p => inside(a.map, p, what));
+});
+for (const [name, x, y] of data.GAZETTEER) inside('sever', [x, y], name);
+for (const s of data.STORY) for (const p of s.places) if (!places.has(p)) bad(`sezení "${s.id}": neznámé místo "${p}"`);
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+
+// "<" is escaped so no text could ever close the <script>.
+const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
+let constants = Object.entries(data).map(([k, v]) => `const ${k} = ${json(v)};`).join('\n');
+let css = read('styles.css');
+const flag = process.argv.indexOf('--preview');
+const uri = (f, type) => `data:${type};base64,${fs.readFileSync(f).toString('base64')}`;
+if (flag > 0) {
+  const dir = process.argv[flag + 2] || at('docs/maps'), images = {};
+  for (const m of data.MAPS) { images['t-' + m.id] = uri(at(`docs/maps/thumbs/${m.id}.webp`), 'image/webp'); if (!m.view) images[m.id] = uri(path.join(dir, `${m.id}.webp`), 'image/webp'); }
+  constants += `\nconst IMAGES = ${json(images)};`;
+  css = css.replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(${uri(at('docs', f), 'font/woff2')})`);
+}
+const html = read('template.html')
+  .replace('/*__STYLES__*/', () => css)
+  .replace('/*__DATA__*/', () => constants)
+  .replace('/*__SCRIPT__*/', () => JS.map(f => read(`js/${f}.js`)).join('\n'));
+const out = flag > 0 ? process.argv[flag + 1] : at('docs/index.html');
+fs.writeFileSync(out, html);
+console.log(`${out}: ${(html.length / 1024).toFixed(0)} kB, ${data.MAPS.length} map, ${data.PLACES.length} míst, ${data.ANNOTATIONS.length} poznámek`);

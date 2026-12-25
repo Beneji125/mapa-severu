@@ -1,0 +1,15 @@
+[
+  {"id": "sever", "name": "Sever", "group": "Kraje", "w": 2198, "h": 1450, "text": "Celý Sever od Moře plujících ledů po Anauroch."},
+  {"id": "okoli-fendelinu", "name": "Okolí Fendelinu", "group": "Kraje", "parent": "sever", "frame": [570, 304, 944, 883], "w": 2241, "h": 3125, "text": "Pobřeží mezi Letohradem a Leilonem, Zelený les a Mečové hory."},
+  {"id": "dessarinske-udoli", "name": "Dessarinské údolí", "group": "Kraje", "parent": "sever", "frame": [838, 555, 1232, 1015], "w": 1182, "h": 1504, "text": "Od Trojkance a Jartaru po Amphail."},
+  {"id": "stribrne-pomezi", "name": "Stříbrné pomezí", "group": "Kraje", "parent": "sever", "frame": [1083, 169, 1922, 548], "w": 1512, "h": 1080, "text": "Stříbroluní, Sundabar a Měsíční les."},
+  {"id": "vysoky-hvozd", "name": "Vysoký hvozd", "group": "Kraje", "parent": "sever", "frame": [1147, 443, 1756, 1053], "view": "sever", "text": "Výřez z mapy Severu."},
+  {"id": "harshnag", "name": "Harshnagova mapa", "group": "Kraje", "parent": "sever", "w": 1402, "h": 1049, "text": "Mapa mohyl psaná runami. Překlad: Valotus."},
+  {"id": "fendelin", "name": "Fendelin", "group": "Města", "parent": "okoli-fendelinu", "w": 2656, "h": 1906},
+  {"id": "phandalin", "name": "Fendelin s popisky (anglicky)", "group": "Města", "parent": "fendelin", "w": 3300, "h": 2300, "text": "Původní mapa městečka s vyznačenými domy."},
+  {"id": "letopad", "name": "Letohrad", "group": "Města", "parent": "okoli-fendelinu", "w": 1440, "h": 1015, "text": "Na mapě nadepsán jako Letopád."},
+  {"id": "trojkanec", "name": "Trojkanec", "group": "Města", "parent": "dessarinske-udoli", "w": 1634, "h": 2192},
+  {"id": "jartar", "name": "Jartar", "group": "Města", "parent": "dessarinske-udoli", "w": 3300, "h": 2549, "text": "Brána Severu."},
+  {"id": "dlouhe-sedlo", "name": "Dlouhé sedlo", "group": "Města", "parent": "sever", "w": 1920, "h": 1357},
+  {"id": "luskan", "name": "Luskan", "group": "Města", "parent": "sever", "w": 1227, "h": 1000}
+]

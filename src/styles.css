@@ -1,0 +1,152 @@
+/* Alegreya draws Czech accents properly; the small caps match the lettering
+   of the notes on the original maps. Fonts are served from docs/fonts/. */
+@font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alegreya;font-weight:700;font-display:swap;src:url(fonts/alegreya-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Alegreya;font-weight:700;font-display:swap;src:url(fonts/alegreya-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Alegreya SC';font-weight:500;font-display:swap;src:url(fonts/alegreya-sc-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Alegreya SC';font-weight:500;font-display:swap;src:url(fonts/alegreya-sc-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Alegreya SC';font-weight:800;font-display:swap;src:url(fonts/alegreya-sc-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Alegreya SC';font-weight:800;font-display:swap;src:url(fonts/alegreya-sc-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{
+  --pine:#16211f; --pine-2:#22312e; --line:#3d504b; --frost:#dfe8e2;
+  --vellum:#ecdfbf; --vellum-2:#dfcfa8; --ink:#2a2018; --ink-2:#5e4d3a;
+  --rudka:#b3261e; --modr:#1f6f94; --zlato:#a9690c; --zelen:#2f7a34; --inkoust:#2a2018;
+  --bar:52px; --panel-w:390px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--pine);color:var(--frost);font:400 18px/1.5 Alegreya,Georgia,serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid #f0b94b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ── top bar ── */
+#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px;background:var(--pine);border-bottom:1px solid var(--line)}
+#crumbs{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;font-family:'Alegreya SC',serif}
+#crumbs a{color:#a9bbb3;text-decoration:none}
+#crumbs a:hover{color:var(--frost);text-decoration:underline}
+#crumbs b{font-weight:800;font-size:22px;overflow:hidden;text-overflow:ellipsis}
+#crumbs i{color:#7f938b;font-style:normal}
+#tools{display:flex;gap:2px;flex:none}
+#tools button{padding:6px 12px;border-radius:4px}
+#tools button:hover{background:var(--pine-2)}
+#tools button[aria-expanded=true],#tools button[aria-pressed=true]{background:var(--vellum);color:var(--ink)}
+
+/* ── map ── */
+#stage{position:fixed;inset:var(--bar) 0 0 0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.panning{cursor:grabbing}
+#stage.drawing{cursor:crosshair}
+#zoom{position:absolute;left:0;top:0;transform-origin:0 0}
+#map-img,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map-img{background-size:100% 100%}
+#overlay{overflow:visible}
+#overlay *{vector-effect:none}
+.c-rudka{--c:var(--rudka)} .c-modr{--c:var(--modr)} .c-zlato{--c:var(--zlato)} .c-zelen{--c:var(--zelen)} .c-inkoust{--c:var(--inkoust)}
+/* --k is "one screen pixel" in map units, set on every zoom (js/view.js). */
+.halo{fill:none;stroke:#fbf3dc;stroke-opacity:.75;stroke-width:calc(var(--k)*5.5px);stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke:var(--c);stroke-width:calc(var(--k)*2.6px);stroke-linecap:round;stroke-linejoin:round}
+.area .line{stroke-dasharray:calc(var(--k)*13px) calc(var(--k)*8px)}
+.area .wash{fill:var(--c);fill-opacity:.09;stroke:none}
+.area.is-done .wash{fill-opacity:.2}
+.area.is-lost .line{stroke-dasharray:calc(var(--k)*3px) calc(var(--k)*8px)}
+.route .line{stroke-dasharray:calc(var(--k)*.1px) calc(var(--k)*8px);stroke-width:calc(var(--k)*4px)}
+.head{fill:var(--c);stroke:#fbf3dc;stroke-width:.8}
+.hit{cursor:pointer;outline:none}
+.hit:hover .wash,.hit:focus-visible .wash,.hit.on .wash{fill-opacity:.32}
+.dot{fill:transparent;stroke:transparent;stroke-width:2.5}
+.town .dot{stroke:#fbf3dc;stroke-width:2;fill:var(--rudka);fill-opacity:.9}
+.hit:hover .dot,.hit:focus-visible .dot,.hit.on .dot{stroke:#f0b94b;stroke-width:3.5;fill:#f0b94b;fill-opacity:.35}
+.town:hover .dot,.town.on .dot{fill-opacity:1;fill:var(--rudka)}
+.mark{fill:var(--c);stroke:#fbf3dc;stroke-width:1.6;paint-order:stroke}
+.label{font:800 16px 'Alegreya SC',serif;fill:var(--c);stroke:#fbf3dc;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle}
+.label .rune{font-weight:500;font-size:14px;fill:#7d4b00}
+.label.is-lost{fill:#7c4a41}
+.frame{fill:none;stroke:#f0b94b;stroke-width:calc(var(--k)*3px);opacity:0;transition:opacity .15s;pointer-events:none}
+.frame.on{opacity:1}
+.found{fill:none;stroke:#f0b94b;stroke-width:4;pointer-events:none;animation:found 1s ease-out 3}
+@keyframes found{from{r:6;opacity:1}to{r:38;opacity:0}}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--vellum);padding:2px 10px;border-radius:3px;opacity:0;transform:translate(-50%,-150%);white-space:nowrap;z-index:3}
+#tip.show{opacity:1}
+
+#layers{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;background:rgba(22,33,31,.9);border-radius:5px;padding:6px 12px}
+#layers label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:16px}
+#layers input{accent-color:#d9a441;width:16px;height:16px}
+#zoomer{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;background:var(--pine);border-radius:5px;overflow:hidden;transition:right .2s}
+#zoomer button{width:42px;height:42px;font-size:21px;line-height:1}
+#zoomer button:hover{background:var(--pine-2)}
+#dock{position:absolute;left:14px;bottom:14px;right:74px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#dock a{pointer-events:auto;background:rgba(22,33,31,.92);color:var(--frost);text-decoration:none;padding:5px 13px;border-radius:4px;font-family:'Alegreya SC',serif}
+#dock a:hover,#dock a:focus-visible{background:var(--vellum);color:var(--ink)}
+body.panel-open #zoomer{right:calc(var(--panel-w) + 14px)}
+body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
+
+/* ── panel: a sheet of vellum ── */
+#panel{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--panel-w);z-index:15;background:var(--vellum);color:var(--ink);overflow-y:auto;padding:26px 26px 40px;outline:none;box-shadow:-6px 0 24px rgba(0,0,0,.35)}
+#panel-close{position:sticky;top:0;float:right;width:40px;height:40px;margin:-10px -12px 0 0;border-radius:4px;background:var(--vellum)}
+#panel-close:hover{background:var(--vellum-2)}
+#panel h1{font:800 30px/1.1 'Alegreya SC',serif;margin-bottom:4px;text-wrap:balance}
+#panel h2{font:800 19px/1.2 'Alegreya SC',serif;margin:26px 0 8px}
+#panel p{margin:10px 0}
+#panel a{color:#8d1c16}
+.kind{color:var(--ink-2);font-style:italic}
+.status{font-weight:700;margin:10px 0}
+.status.hotovo{color:#25642a}.status.ztraceno{color:var(--rudka)}.status.hledame{color:var(--ink-2)}
+.btn,.primary{display:inline-block;background:var(--rudka);color:#fff6e0!important;text-decoration:none;padding:7px 16px;border-radius:4px}
+.btn:hover,.primary:hover{background:#8d1c16}
+.quiet{color:#8d1c16;text-decoration:underline;padding:4px 0}
+.list{list-style:none}
+.list li+li{border-top:1px solid #cdba8d}
+.list a,.list button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 0;text-decoration:none;text-align:left;color:var(--ink)!important}
+.list a:hover,.list button:hover{color:#8d1c16!important}
+.list small{color:var(--ink-2);font-size:15px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards a{color:var(--ink)!important;text-decoration:none;line-height:1.2}
+.cards img{display:block;width:100%;height:112px;object-fit:cover;border-radius:3px;margin-bottom:5px;outline:1px solid #a8925e}
+.cards a:hover img,.cards a[aria-current] img{outline:3px solid var(--rudka)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips a{border:1px solid #a8925e;border-radius:4px;padding:1px 10px;text-decoration:none}
+.chips a:hover{background:var(--vellum-2)}
+.runes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.runes span{display:grid;place-items:center;height:62px;border:1.5px dashed #a8925e;border-radius:4px;color:var(--ink-2);font-family:'Alegreya SC',serif}
+.runes .got{border:0;background:#25642a;color:#fff6e0;font-weight:800}
+.session{padding:4px 0 22px;scroll-margin-top:10px}
+.session+.session{border-top:1px solid #cdba8d;padding-top:20px}
+.session h2{margin:0 0 2px;font-size:23px}
+input[type=search],dialog input,dialog textarea{width:100%;padding:8px 11px;border:1px solid #a8925e;border-radius:4px;background:#f8f0d9;color:var(--ink)}
+#results{margin-top:10px}
+
+/* ── drawing ── */
+#drawbar{position:absolute;left:14px;bottom:14px;width:min(430px,calc(100% - 88px));background:var(--vellum);color:var(--ink);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:default}
+#drawbar button{padding:5px 12px;border-radius:4px;border:1px solid #a8925e}
+#drawbar button:hover{background:var(--vellum-2)}
+#drawbar button[aria-pressed=true]{background:var(--ink);color:var(--vellum);border-color:var(--ink)}
+#drawbar .primary{border-color:var(--rudka)}
+#drawbar .primary:hover{background:#8d1c16}
+#draw-colors button{width:34px;height:34px;padding:0;background:var(--c)!important;border:3px solid var(--vellum)}
+#draw-colors button[aria-pressed=true]{outline:3px solid var(--ink)}
+#draw-hint{font-size:16px;line-height:1.35;color:var(--ink-2)}
+body.is-drawing #dock{display:none}
+dialog{margin:auto;border:0;border-radius:6px;padding:24px;width:min(400px,92vw);background:var(--vellum);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,15,.6)}
+dialog h2{font:800 24px 'Alegreya SC',serif}
+dialog label{display:block;margin:12px 0;color:var(--ink-2)}
+dialog button{padding:7px 14px;border-radius:4px}
+
+@media (max-width:760px){
+  :root{--bar:92px}
+  #bar{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 10px}
+  #tools{justify-content:space-between}
+  #tools button{padding:6px 8px}
+  #panel{top:auto;left:0;width:auto;height:58dvh;padding:20px 20px 40px;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+  body.panel-open #zoomer,body.panel-open #dock{display:none}
+  #dock{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto}
+  #dock a{white-space:nowrap}
+  #drawbar{width:auto;right:14px}
+  body.is-drawing #zoomer{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

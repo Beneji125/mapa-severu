@@ -1,0 +1,19 @@
+name: Check site
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the data and build
+        run: node build.js
+      - name: docs/index.html is up to date
+        run: git diff --exit-code --stat -- docs/index.html
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/smoke.js

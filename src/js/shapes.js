@@ -1,0 +1,73 @@
+// Turning points into inked lines. The notes in data/annotations.json and
+// what visitors sketch themselves go through the same code, so a rough
+// sketch already looks like the rest of the map.
+
+// Drops the points a line doesn't need (Ramer–Douglas–Peucker).
+function simplify(pts, tolerance) {
+  if (pts.length < 3) return pts;
+  const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1], len = Math.hypot(bx - ax, by - ay);
+  let far = 0, index = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    const d = len ? Math.abs((by - ay) * x - (bx - ax) * y + bx * ay - by * ax) / len : Math.hypot(x - ax, y - ay);
+    if (d > far) { far = d; index = i; }
+  }
+  if (far <= tolerance) return [pts[0], pts[pts.length - 1]];
+  return [...simplify(pts.slice(0, index + 1), tolerance).slice(0, -1), ...simplify(pts.slice(index), tolerance)];
+}
+
+// A smooth curve through the points (Catmull–Rom, as Béziers).
+function smoothPath(pts, closed) {
+  const n = pts.length;
+  if (n < 2) return '';
+  const at = i => closed ? pts[(i + n) % n] : pts[clampNum(i, 0, n - 1)];
+  const r = v => Math.round(v * 10) / 10;
+  let d = `M${r(pts[0][0])} ${r(pts[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${r(c[0])} ${r(c[1])}`;
+  }
+  return closed ? d + 'Z' : d;
+}
+
+const MARKS = {
+  hotovo: 'M-9 0l6 7L9-9l-2-1.5L-3 2.500l-4-4z',
+  ztraceno: 'M-8-6l6 6-6 6 2 2 6-6 6 6 2-2-6-6 6-6-2-2-6 6-6-6z',
+};
+
+// Draws one shape and returns its <g>. `labels` is where its lettering
+// goes (over every line on the map).
+function drawShape(s, parent, labels) {
+  const closed = s.type === 'area' && !s.open;
+  const status = { hotovo: ' is-done', ztraceno: ' is-lost' }[s.status] || '';
+  const g = svgEl('g', { class: `${s.type} c-${s.color}${status}` }, parent);
+  if (s.type === 'pin') {
+    const [x, y] = s.pts[0], at = svgEl('g', { 'data-at': `${x},${y}` }, g);
+    svgEl('circle', { r: 16, fill: 'transparent' }, at);
+    svgEl('path', { d: 'M0-9L6 0 0 9-6 0z', class: 'mark' }, at);
+  } else if (s.type !== 'label') {
+    const d = smoothPath(s.pts, closed);
+    if (s.type === 'area') svgEl('path', { d, class: 'wash' }, g);
+    svgEl('path', { d, class: 'halo' }, g);
+    svgEl('path', { d, class: 'line' }, g);
+    if (s.type === 'route' && s.pts.length > 1) {
+      const [a, b] = s.pts.slice(-2);
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      const at = svgEl('g', { 'data-at': `${b[0]},${b[1]}` }, g);
+      svgEl('path', { d: 'M8 0L-7 7-3 0-7-7z', class: 'head', transform: `rotate(${turn})` }, at);
+    }
+  }
+  if (s.label && s.name) {
+    const t = svgEl('g', { class: `c-${s.color}`, 'data-at': s.label.join(',') }, labels);
+    const text = svgEl('text', { class: 'label' + status }, t);
+    svgEl('tspan', { class: 'name' }, text).textContent = s.name;
+    if (s.rune) svgEl('tspan', { class: 'rune', x: 0, dy: 16 }, text).textContent = `runa ${s.rune}`;
+    if (MARKS[s.status]) {
+      const half = (text.firstChild.getComputedTextLength() || s.name.length * 9) / 2 + 13;
+      svgEl('g', { transform: `translate(${-half} -5)`, class: s.status === 'hotovo' ? 'c-zelen' : 'c-rudka' }, t)
+        .append(svgEl('path', { d: MARKS[s.status], class: 'mark' }));
+    }
+    g.labelEl = t;
+  }
+  return g;
+}

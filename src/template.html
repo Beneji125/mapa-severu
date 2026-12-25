@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa Severu</title>
+<meta name="description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta name="theme-color" content="#16211f">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beneji125.github.io/mapa-severu/">
+<meta property="og:title" content="Mapa Severu">
+<meta property="og:description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta property="og:image" content="https://beneji125.github.io/mapa-severu/nahled.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2316211f'/><path d='M16 4l4 12-4 12-4-12z' fill='%23ecdfbf'/><path d='M16 4l4 12h-8z' fill='%23b3261e'/></svg>">
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<header id="bar">
+  <nav id="crumbs" aria-label="Kde na mapě jste"></nav>
+  <div id="tools">
+    <button data-action="atlas" aria-expanded="false" aria-controls="panel">Mapy</button>
+    <button data-action="story" aria-expanded="false" aria-controls="panel">Příběh</button>
+    <button data-action="runes" aria-expanded="false" aria-controls="panel">Runy</button>
+    <button data-action="search" aria-expanded="false" aria-controls="panel">Hledat</button>
+    <button data-action="draw" aria-pressed="false">Kreslit</button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Mapa">
+  <div id="zoom">
+    <img id="map-img" alt="" draggable="false">
+    <svg id="overlay" xmlns="http://www.w3.org/2000/svg">
+      <g id="g-frames"></g><g id="g-routes"></g><g id="g-areas"></g><g id="g-places"></g><g id="g-labels"></g><g id="g-sketch"></g><g id="g-live"></g>
+    </svg>
+  </div>
+  <div id="tip" role="status"></div>
+
+  <div id="layers" role="group" aria-label="Co je na mapě vidět">
+    <label><input type="checkbox" data-layer="poznamky"> Poznámky</label>
+    <label id="layer-routes"><input type="checkbox" data-layer="trasy"> Trasy</label>
+    <label id="layer-sketch"><input type="checkbox" data-layer="nacrty"> Moje náčrty</label>
+  </div>
+  <div id="zoomer">
+    <button data-action="zoom-in" aria-label="Přiblížit">+</button>
+    <button data-action="zoom-out" aria-label="Oddálit">−</button>
+    <button data-action="zoom-home" aria-label="Celá mapa">⤢</button>
+  </div>
+  <nav id="dock" aria-label="Podrobnější mapy"></nav>
+
+  <section id="drawbar" aria-label="Kreslení" hidden>
+    <div class="row" id="draw-tools"></div>
+    <div class="row" id="draw-colors"></div>
+    <div class="row">
+      <button data-action="undo">Zpět</button>
+      <button data-action="copy-sketch" class="primary">Zkopírovat náčrty</button>
+      <button data-action="draw">Hotovo</button>
+    </div>
+    <p id="draw-hint"></p>
+  </section>
+</main>
+
+<aside id="panel" aria-label="Podrobnosti" tabindex="-1" hidden>
+  <button id="panel-close" data-action="close" aria-label="Zavřít">✕</button>
+  <div id="panel-body"></div>
+</aside>
+
+<dialog id="note">
+  <form method="dialog">
+    <h2>Popis</h2>
+    <label>Název<input name="name" maxlength="60" autocomplete="off"></label>
+    <label>Poznámka<textarea name="note" rows="3" maxlength="500" placeholder="Co se tu stalo, které sezení…"></textarea></label>
+    <div class="row"><button value="ok" class="primary">Uložit</button><button value="delete" id="note-delete">Smazat</button><button value="cancel" formnovalidate>Zrušit</button></div>
+  </form>
+</dialog>
+<script>
+/*__DATA__*/
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

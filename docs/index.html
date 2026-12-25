@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa Severu</title>
+<meta name="description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta name="theme-color" content="#16211f">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beneji125.github.io/mapa-severu/">
+<meta property="og:title" content="Mapa Severu">
+<meta property="og:description" content="Interaktivní mapa Severu a příběh naší družiny.">
+<meta property="og:image" content="https://beneji125.github.io/mapa-severu/nahled.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2316211f'/><path d='M16 4l4 12-4 12-4-12z' fill='%23ecdfbf'/><path d='M16 4l4 12h-8z' fill='%23b3261e'/></svg>">
+<style>
+/* Alegreya draws Czech accents properly; the small caps match the lettering
+   of the notes on the original maps. Fonts are served from docs/fonts/. */
+@font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alegreya;font-weight:700;font-display:swap;src:url(fonts/alegreya-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Alegreya;font-weight:700;font-display:swap;src:url(fonts/alegreya-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Alegreya SC';font-weight:500;font-display:swap;src:url(fonts/alegreya-sc-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Alegreya SC';font-weight:500;font-display:swap;src:url(fonts/alegreya-sc-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Alegreya SC';font-weight:800;font-display:swap;src:url(fonts/alegreya-sc-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:'Alegreya SC';font-weight:800;font-display:swap;src:url(fonts/alegreya-sc-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{
+  --pine:#16211f; --pine-2:#22312e; --line:#3d504b; --frost:#dfe8e2;
+  --vellum:#ecdfbf; --vellum-2:#dfcfa8; --ink:#2a2018; --ink-2:#5e4d3a;
+  --rudka:#b3261e; --modr:#1f6f94; --zlato:#a9690c; --zelen:#2f7a34; --inkoust:#2a2018;
+  --bar:52px; --panel-w:390px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--pine);color:var(--frost);font:400 18px/1.5 Alegreya,Georgia,serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid #f0b94b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ── top bar ── */
+#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px;background:var(--pine);border-bottom:1px solid var(--line)}
+#crumbs{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;font-family:'Alegreya SC',serif}
+#crumbs a{color:#a9bbb3;text-decoration:none}
+#crumbs a:hover{color:var(--frost);text-decoration:underline}
+#crumbs b{font-weight:800;font-size:22px;overflow:hidden;text-overflow:ellipsis}
+#crumbs i{color:#7f938b;font-style:normal}
+#tools{display:flex;gap:2px;flex:none}
+#tools button{padding:6px 12px;border-radius:4px}
+#tools button:hover{background:var(--pine-2)}
+#tools button[aria-expanded=true],#tools button[aria-pressed=true]{background:var(--vellum);color:var(--ink)}
+
+/* ── map ── */
+#stage{position:fixed;inset:var(--bar) 0 0 0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.panning{cursor:grabbing}
+#stage.drawing{cursor:crosshair}
+#zoom{position:absolute;left:0;top:0;transform-origin:0 0}
+#map-img,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map-img{background-size:100% 100%}
+#overlay{overflow:visible}
+#overlay *{vector-effect:none}
+.c-rudka{--c:var(--rudka)} .c-modr{--c:var(--modr)} .c-zlato{--c:var(--zlato)} .c-zelen{--c:var(--zelen)} .c-inkoust{--c:var(--inkoust)}
+/* --k is "one screen pixel" in map units, set on every zoom (js/view.js). */
+.halo{fill:none;stroke:#fbf3dc;stroke-opacity:.75;stroke-width:calc(var(--k)*5.5px);stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke:var(--c);stroke-width:calc(var(--k)*2.6px);stroke-linecap:round;stroke-linejoin:round}
+.area .line{stroke-dasharray:calc(var(--k)*13px) calc(var(--k)*8px)}
+.area .wash{fill:var(--c);fill-opacity:.09;stroke:none}
+.area.is-done .wash{fill-opacity:.2}
+.area.is-lost .line{stroke-dasharray:calc(var(--k)*3px) calc(var(--k)*8px)}
+.route .line{stroke-dasharray:calc(var(--k)*.1px) calc(var(--k)*8px);stroke-width:calc(var(--k)*4px)}
+.head{fill:var(--c);stroke:#fbf3dc;stroke-width:.8}
+.hit{cursor:pointer;outline:none}
+.hit:hover .wash,.hit:focus-visible .wash,.hit.on .wash{fill-opacity:.32}
+.dot{fill:transparent;stroke:transparent;stroke-width:2.5}
+.town .dot{stroke:#fbf3dc;stroke-width:2;fill:var(--rudka);fill-opacity:.9}
+.hit:hover .dot,.hit:focus-visible .dot,.hit.on .dot{stroke:#f0b94b;stroke-width:3.5;fill:#f0b94b;fill-opacity:.35}
+.town:hover .dot,.town.on .dot{fill-opacity:1;fill:var(--rudka)}
+.mark{fill:var(--c);stroke:#fbf3dc;stroke-width:1.6;paint-order:stroke}
+.label{font:800 16px 'Alegreya SC',serif;fill:var(--c);stroke:#fbf3dc;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle}
+.label .rune{font-weight:500;font-size:14px;fill:#7d4b00}
+.label.is-lost{fill:#7c4a41}
+.frame{fill:none;stroke:#f0b94b;stroke-width:calc(var(--k)*3px);opacity:0;transition:opacity .15s;pointer-events:none}
+.frame.on{opacity:1}
+.found{fill:none;stroke:#f0b94b;stroke-width:4;pointer-events:none;animation:found 1s ease-out 3}
+@keyframes found{from{r:6;opacity:1}to{r:38;opacity:0}}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--vellum);padding:2px 10px;border-radius:3px;opacity:0;transform:translate(-50%,-150%);white-space:nowrap;z-index:3}
+#tip.show{opacity:1}
+
+#layers{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;background:rgba(22,33,31,.9);border-radius:5px;padding:6px 12px}
+#layers label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:16px}
+#layers input{accent-color:#d9a441;width:16px;height:16px}
+#zoomer{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;background:var(--pine);border-radius:5px;overflow:hidden;transition:right .2s}
+#zoomer button{width:42px;height:42px;font-size:21px;line-height:1}
+#zoomer button:hover{background:var(--pine-2)}
+#dock{position:absolute;left:14px;bottom:14px;right:74px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#dock a{pointer-events:auto;background:rgba(22,33,31,.92);color:var(--frost);text-decoration:none;padding:5px 13px;border-radius:4px;font-family:'Alegreya SC',serif}
+#dock a:hover,#dock a:focus-visible{background:var(--vellum);color:var(--ink)}
+body.panel-open #zoomer{right:calc(var(--panel-w) + 14px)}
+body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
+
+/* ── panel: a sheet of vellum ── */
+#panel{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--panel-w);z-index:15;background:var(--vellum);color:var(--ink);overflow-y:auto;padding:26px 26px 40px;outline:none;box-shadow:-6px 0 24px rgba(0,0,0,.35)}
+#panel-close{position:sticky;top:0;float:right;width:40px;height:40px;margin:-10px -12px 0 0;border-radius:4px;background:var(--vellum)}
+#panel-close:hover{background:var(--vellum-2)}
+#panel h1{font:800 30px/1.1 'Alegreya SC',serif;margin-bottom:4px;text-wrap:balance}
+#panel h2{font:800 19px/1.2 'Alegreya SC',serif;margin:26px 0 8px}
+#panel p{margin:10px 0}
+#panel a{color:#8d1c16}
+.kind{color:var(--ink-2);font-style:italic}
+.status{font-weight:700;margin:10px 0}
+.status.hotovo{color:#25642a}.status.ztraceno{color:var(--rudka)}.status.hledame{color:var(--ink-2)}
+.btn,.primary{display:inline-block;background:var(--rudka);color:#fff6e0!important;text-decoration:none;padding:7px 16px;border-radius:4px}
+.btn:hover,.primary:hover{background:#8d1c16}
+.quiet{color:#8d1c16;text-decoration:underline;padding:4px 0}
+.list{list-style:none}
+.list li+li{border-top:1px solid #cdba8d}
+.list a,.list button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 0;text-decoration:none;text-align:left;color:var(--ink)!important}
+.list a:hover,.list button:hover{color:#8d1c16!important}
+.list small{color:var(--ink-2);font-size:15px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards a{color:var(--ink)!important;text-decoration:none;line-height:1.2}
+.cards img{display:block;width:100%;height:112px;object-fit:cover;border-radius:3px;margin-bottom:5px;outline:1px solid #a8925e}
+.cards a:hover img,.cards a[aria-current] img{outline:3px solid var(--rudka)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips a{border:1px solid #a8925e;border-radius:4px;padding:1px 10px;text-decoration:none}
+.chips a:hover{background:var(--vellum-2)}
+.runes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.runes span{display:grid;place-items:center;height:62px;border:1.5px dashed #a8925e;border-radius:4px;color:var(--ink-2);font-family:'Alegreya SC',serif}
+.runes .got{border:0;background:#25642a;color:#fff6e0;font-weight:800}
+.session{padding:4px 0 22px;scroll-margin-top:10px}
+.session+.session{border-top:1px solid #cdba8d;padding-top:20px}
+.session h2{margin:0 0 2px;font-size:23px}
+input[type=search],dialog input,dialog textarea{width:100%;padding:8px 11px;border:1px solid #a8925e;border-radius:4px;background:#f8f0d9;color:var(--ink)}
+#results{margin-top:10px}
+
+/* ── drawing ── */
+#drawbar{position:absolute;left:14px;bottom:14px;width:min(430px,calc(100% - 88px));background:var(--vellum);color:var(--ink);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:default}
+#drawbar button{padding:5px 12px;border-radius:4px;border:1px solid #a8925e}
+#drawbar button:hover{background:var(--vellum-2)}
+#drawbar button[aria-pressed=true]{background:var(--ink);color:var(--vellum);border-color:var(--ink)}
+#drawbar .primary{border-color:var(--rudka)}
+#drawbar .primary:hover{background:#8d1c16}
+#draw-colors button{width:34px;height:34px;padding:0;background:var(--c)!important;border:3px solid var(--vellum)}
+#draw-colors button[aria-pressed=true]{outline:3px solid var(--ink)}
+#draw-hint{font-size:16px;line-height:1.35;color:var(--ink-2)}
+body.is-drawing #dock{display:none}
+dialog{margin:auto;border:0;border-radius:6px;padding:24px;width:min(400px,92vw);background:var(--vellum);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,15,.6)}
+dialog h2{font:800 24px 'Alegreya SC',serif}
+dialog label{display:block;margin:12px 0;color:var(--ink-2)}
+dialog button{padding:7px 14px;border-radius:4px}
+
+@media (max-width:760px){
+  :root{--bar:92px}
+  #bar{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 10px}
+  #tools{justify-content:space-between}
+  #tools button{padding:6px 8px}
+  #panel{top:auto;left:0;width:auto;height:58dvh;padding:20px 20px 40px;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+  body.panel-open #zoomer,body.panel-open #dock{display:none}
+  #dock{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto}
+  #dock a{white-space:nowrap}
+  #drawbar{width:auto;right:14px}
+  body.is-drawing #zoomer{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header id="bar">
+  <nav id="crumbs" aria-label="Kde na mapě jste"></nav>
+  <div id="tools">
+    <button data-action="atlas" aria-expanded="false" aria-controls="panel">Mapy</button>
+    <button data-action="story" aria-expanded="false" aria-controls="panel">Příběh</button>
+    <button data-action="runes" aria-expanded="false" aria-controls="panel">Runy</button>
+    <button data-action="search" aria-expanded="false" aria-controls="panel">Hledat</button>
+    <button data-action="draw" aria-pressed="false">Kreslit</button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Mapa">
+  <div id="zoom">
+    <img id="map-img" alt="" draggable="false">
+    <svg id="overlay" xmlns="http://www.w3.org/2000/svg">
+      <g id="g-frames"></g><g id="g-routes"></g><g id="g-areas"></g><g id="g-places"></g><g id="g-labels"></g><g id="g-sketch"></g><g id="g-live"></g>
+    </svg>
+  </div>
+  <div id="tip" role="status"></div>
+
+  <div id="layers" role="group" aria-label="Co je na mapě vidět">
+    <label><input type="checkbox" data-layer="poznamky"> Poznámky</label>
+    <label id="layer-routes"><input type="checkbox" data-layer="trasy"> Trasy</label>
+    <label id="layer-sketch"><input type="checkbox" data-layer="nacrty"> Moje náčrty</label>
+  </div>
+  <div id="zoomer">
+    <button data-action="zoom-in" aria-label="Přiblížit">+</button>
+    <button data-action="zoom-out" aria-label="Oddálit">−</button>
+    <button data-action="zoom-home" aria-label="Celá mapa">⤢</button>
+  </div>
+  <nav id="dock" aria-label="Podrobnější mapy"></nav>
+
+  <section id="drawbar" aria-label="Kreslení" hidden>
+    <div class="row" id="draw-tools"></div>
+    <div class="row" id="draw-colors"></div>
+    <div class="row">
+      <button data-action="undo">Zpět</button>
+      <button data-action="copy-sketch" class="primary">Zkopírovat náčrty</button>
+      <button data-action="draw">Hotovo</button>
+    </div>
+    <p id="draw-hint"></p>
+  </section>
+</main>
+
+<aside id="panel" aria-label="Podrobnosti" tabindex="-1" hidden>
+  <button id="panel-close" data-action="close" aria-label="Zavřít">✕</button>
+  <div id="panel-body"></div>
+</aside>
+
+<dialog id="note">
+  <form method="dialog">
+    <h2>Popis</h2>
+    <label>Název<input name="name" maxlength="60" autocomplete="off"></label>
+    <label>Poznámka<textarea name="note" rows="3" maxlength="500" placeholder="Co se tu stalo, které sezení…"></textarea></label>
+    <div class="row"><button value="ok" class="primary">Uložit</button><button value="delete" id="note-delete">Smazat</button><button value="cancel" formnovalidate>Zrušit</button></div>
+  </form>
+</dialog>
+<script>
+const MAPS = [{"id":"sever","name":"Sever","group":"Kraje","w":2198,"h":1450,"text":"Celý Sever od Moře plujících ledů po Anauroch."},{"id":"okoli-fendelinu","name":"Okolí Fendelinu","group":"Kraje","parent":"sever","frame":[570,304,944,883],"w":2241,"h":3125,"text":"Pobřeží mezi Letohradem a Leilonem, Zelený les a Mečové hory."},{"id":"dessarinske-udoli","name":"Dessarinské údolí","group":"Kraje","parent":"sever","frame":[838,555,1232,1015],"w":1182,"h":1504,"text":"Od Trojkance a Jartaru po Amphail."},{"id":"stribrne-pomezi","name":"Stříbrné pomezí","group":"Kraje","parent":"sever","frame":[1083,169,1922,548],"w":1512,"h":1080,"text":"Stříbroluní, Sundabar a Měsíční les."},{"id":"vysoky-hvozd","name":"Vysoký hvozd","group":"Kraje","parent":"sever","frame":[1147,443,1756,1053],"view":"sever","text":"Výřez z mapy Severu."},{"id":"harshnag","name":"Harshnagova mapa","group":"Kraje","parent":"sever","w":1402,"h":1049,"text":"Mapa mohyl psaná runami. Překlad: Valotus."},{"id":"fendelin","name":"Fendelin","group":"Města","parent":"okoli-fendelinu","w":2656,"h":1906},{"id":"phandalin","name":"Fendelin s popisky (anglicky)","group":"Města","parent":"fendelin","w":3300,"h":2300,"text":"Původní mapa městečka s vyznačenými domy."},{"id":"letopad","name":"Letohrad","group":"Města","parent":"okoli-fendelinu","w":1440,"h":1015,"text":"Na mapě nadepsán jako Letopád."},{"id":"trojkanec","name":"Trojkanec","group":"Města","parent":"dessarinske-udoli","w":1634,"h":2192},{"id":"jartar","name":"Jartar","group":"Města","parent":"dessarinske-udoli","w":3300,"h":2549,"text":"Brána Severu."},{"id":"dlouhe-sedlo","name":"Dlouhé sedlo","group":"Města","parent":"sever","w":1920,"h":1357},{"id":"luskan","name":"Luskan","group":"Města","parent":"sever","w":1227,"h":1000}];
+const PLACES = [{"id":"havrani-skala","name":"Havraní skála","kind":"Mohyla předků","on":{"sever":[640,232],"harshnag":[198,282]},"status":"hotovo","rune":"Oheň","text":"První mohyla, kterou jsme našli. Získali jsme tu prsten s runou ohně."},{"id":"morgurova-mohyla","name":"Morgurova mohyla","kind":"Mohyla předků","on":{"sever":[788,350],"okoli-fendelinu":[1235,330],"harshnag":[367,480]},"status":"ztraceno","text":"Předběhli nás."},{"id":"les-tvari","name":"Les Tváří","kind":"Mohyla předků","on":{"sever":[771,548],"okoli-fendelinu":[1155,1285],"harshnag":[343,681]},"status":"hotovo","rune":"Smrt","text":"Mohyla v Zeleném lese. Máme z ní runu smrti."},{"id":"pazourek","name":"Pazourek","kind":"Mohyla předků","on":{"sever":[1202,757],"dessarinske-udoli":[1110,665],"harshnag":[853,948]},"status":"hledame","text":"Na západním okraji Vysokého hvozdu, za Jundarovým průsmykem."},{"id":"strom-praotce","name":"Strom Praotce","kind":"Mohyla předků","on":{"sever":[1450,608],"harshnag":[1170,767]},"status":"hledame","text":"V severní části Vysokého hvozdu."},{"id":"kamenisko","name":"Kamenisko","kind":"Mohyla předků","on":{"sever":[1532,508],"stribrne-pomezi":[1017,874],"harshnag":[1294,625]},"status":"hledame","text":"Jižně od řeky Rauvin, na kraji hvozdu."},{"id":"prakamen","name":"Prakámen","kind":"Mohyla předků","on":{"sever":[1415,266],"stribrne-pomezi":[628,470],"harshnag":[1168,340]},"status":"hledame","text":"V jižní části Měsíčního lesa."},{"id":"beorunova-studna","name":"Beorunova studna","kind":"Mohyla předků","on":{"sever":[1502,165],"stribrne-pomezi":[799,265],"harshnag":[1254,248]},"status":"hledame","text":"V Měsíčním lese, u stezky z Měsíčních zemí do Chladného údolí."},{"id":"velecervova-jeskyne","name":"Velečervova jeskyně","kind":"Mohyla předků","on":{"sever":[1072,176],"harshnag":[726,239]},"status":"hledame","text":"V Páteři světa, severně od Stínového lesa."},{"id":"oko-vseotce","name":"Oko Všeotce","kind":"Orákulum","on":{"sever":[1297,122],"harshnag":[980,185]},"status":"hledame","text":"Orákulum obrů v Páteři světa."},{"id":"bilozar","name":"Bílozar","kind":"Neznámé místo","on":{"sever":[1052,358],"harshnag":[694,506]},"text":"Na Harshnagově mapě mezi Dlouhým sedlem a Stínovým lesem. Není mezi mohylami v našem seznamu."},{"id":"letohrad","name":"Letohrad","kind":"Město","on":{"sever":[655,585],"okoli-fendelinu":[507,1516],"harshnag":[201,720]},"opens":"letopad"},{"id":"fendelin","name":"Fendelin","kind":"Městečko","on":{"sever":[784,748],"okoli-fendelinu":[1279,2395]},"opens":"fendelin","text":"Hornické městečko pod Mečovými horami. Anglicky Phandalin."},{"id":"trojkanec","name":"Trojkanec","kind":"Městečko","on":{"sever":[977,628],"dessarinske-udoli":[418,238],"harshnag":[598,793]},"opens":"trojkanec"},{"id":"jartar","name":"Jartar","kind":"Město","on":{"sever":[1070,643],"dessarinske-udoli":[697,230],"harshnag":[703,782]},"opens":"jartar","text":"Brána Severu na řece Dessarin."},{"id":"dlouhe-sedlo","name":"Dlouhé sedlo","kind":"Městečko","on":{"sever":[912,490],"harshnag":[528,590]},"opens":"dlouhe-sedlo","text":"Domov rodu Harpelů."},{"id":"luskan","name":"Luskan","kind":"Město","on":{"sever":[605,371],"harshnag":[140,476]},"opens":"luskan"},{"id":"mirabar","name":"Mirabar","kind":"Město","on":{"sever":[827,268],"harshnag":[416,341]}},{"id":"mornbrynuv-stit","name":"Mornbrynův štít","kind":"Městečko","on":{"sever":[1073,519]}},{"id":"stribroluni","name":"Stříbroluní","kind":"Město","on":{"sever":[1395,430],"stribrne-pomezi":[563,743],"harshnag":[1123,529]}},{"id":"velehaj","name":"Veleháj","kind":"Město","on":{"sever":[1409,484],"stribrne-pomezi":[591,907],"harshnag":[1139,601]},"text":"Na mapě Severu psán jako Velkoháj."},{"id":"hlubina","name":"Hlubina","kind":"Město","on":{"sever":[909,1087]}},{"id":"gauntlgrym","name":"Gauntlgrym","kind":"Pevnost","on":{"sever":[714,476],"okoli-fendelinu":[846,830]}},{"id":"vytrvaly-pristav","name":"Vytrvalý přístav","kind":"Městečko","on":{"sever":[626,518],"okoli-fendelinu":[300,1073]}},{"id":"hromostrom","name":"Hromostrom","kind":"Ruiny","on":{"okoli-fendelinu":[928,1466]}},{"id":"zajeci","name":"Zaječí","kind":"Ruiny","on":{"okoli-fendelinu":[1856,1658],"dessarinske-udoli":[113,157]},"text":"Sídlo Letice."},{"id":"starovyri-studna","name":"Starovýří studna","kind":"Ruiny","on":{"okoli-fendelinu":[2047,1902]}},{"id":"druid-cervenka","name":"Druid Červenka","kind":"Osoba","on":{"okoli-fendelinu":[1427,1500]},"text":"Druid Zeleného lesa."},{"id":"vez-moos","name":"Věž Moos","kind":"Místo","on":{"dessarinske-udoli":[434,436]}},{"id":"fe-sad","name":"Edermathův sad","kind":"Fendelin","on":{"fendelin":[717,591],"phandalin":[877,697]}},{"id":"fe-dum-galeny","name":"Galenin dům","kind":"Fendelin","on":{"fendelin":[974,691],"phandalin":[1196,822]}},{"id":"fe-svatyne","name":"Svatyně štěstí","kind":"Fendelin","on":{"fendelin":[1036,761],"phandalin":[1272,905]}},{"id":"fe-kovarna","name":"Kovárna","kind":"Fendelin","on":{"fendelin":[1154,586],"phandalin":[1430,683]}},{"id":"fe-zbozi","name":"Barthenovo zboží","kind":"Fendelin","on":{"fendelin":[1382,574],"phandalin":[1703,668]}},{"id":"fe-barthen","name":"Barthenův dům","kind":"Fendelin","on":{"fendelin":[1464,648],"phandalin":[1818,762]}},{"id":"fe-hostinec","name":"Hostinec Kamenný kopec","kind":"Fendelin","on":{"fendelin":[1206,749],"phandalin":[1488,891]}},{"id":"fe-spici-obr","name":"Spící obr","kind":"Fendelin","on":{"fendelin":[1631,794],"phandalin":[2034,949]}},{"id":"fe-tresendar","name":"Tresendarské sídlo","kind":"Fendelin","on":{"fendelin":[2295,726],"phandalin":[2889,877]}},{"id":"fe-linene","name":"Linenin dům","kind":"Fendelin","on":{"fendelin":[738,978],"phandalin":[903,1186]}},{"id":"fe-lvi-stit","name":"Lví štít","kind":"Fendelin","on":{"fendelin":[925,990],"phandalin":[1128,1200]}},{"id":"fe-radnice","name":"Radnice","kind":"Fendelin","on":{"fendelin":[1154,966],"phandalin":[1423,1171]}},{"id":"fe-drevar","name":"Truhlář","kind":"Fendelin","on":{"fendelin":[1046,1113],"phandalin":[1294,1358]}},{"id":"fe-harbin","name":"Dům Harbina Westera","kind":"Fendelin","on":{"fendelin":[1413,1050],"phandalin":[1761,1279]}},{"id":"fe-statek","name":"Alderleafův statek","kind":"Fendelin","on":{"fendelin":[1622,1154],"phandalin":[2012,1409]}},{"id":"fe-burza","name":"Hornická burza","kind":"Fendelin","on":{"fendelin":[881,1247],"phandalin":[1085,1526]}},{"id":"fe-halina","name":"Halinin dům","kind":"Fendelin","on":{"fendelin":[1033,1376],"phandalin":[1272,1693]}},{"id":"ja-1","name":"Jartarský důl","kind":"Jartar","on":{"jartar":[1824,768]},"num":1},{"id":"ja-2","name":"Síň Vodobarona","kind":"Jartar","on":{"jartar":[2096,1198]},"num":2},{"id":"ja-3","name":"Šťastná síň nečekané náhody","kind":"Jartar","on":{"jartar":[2097,1487]},"num":3},{"id":"ja-4","name":"Hasklarovi zbraně a zbroje","kind":"Jartar","on":{"jartar":[2599,1115]},"num":4},{"id":"ja-5","name":"Obchodní společnost Lví štít","kind":"Jartar","on":{"jartar":[1496,1035]},"num":5},{"id":"ja-6","name":"Jednou nohou v člunu","kind":"Jartar","on":{"jartar":[2620,1318]},"num":6},{"id":"ja-7","name":"Hod mincí","kind":"Jartar","on":{"jartar":[1753,1003]},"num":7,"text":"Hostinec v Jartaru."},{"id":"ja-8","name":"Velká dáma","kind":"Jartar","on":{"jartar":[1443,1176]},"num":8,"text":"Loď a zároveň kasino."},{"id":"ja-9","name":"Stará villa","kind":"Jartar","on":{"jartar":[2425,1383]},"num":9},{"id":"ja-10","name":"Štítová věž","kind":"Jartar","on":{"jartar":[938,1381]},"num":10},{"id":"ja-11","name":"Ohnichtíčovi látky a krejčířství","kind":"Jartar","on":{"jartar":[1925,1658]},"num":11},{"id":"ja-12","name":"Esklindarovi mapy, knihy a fólia","kind":"Jartar","on":{"jartar":[1638,990]},"num":12},{"id":"ja-13","name":"Halašina studna a dobrá vína","kind":"Jartar","on":{"jartar":[1961,904]},"num":13},{"id":"ja-14","name":"Mžik a polibek","kind":"Jartar","on":{"jartar":[2756,1656]},"num":14},{"id":"ja-15","name":"Rybí trh","kind":"Jartar","on":{"jartar":[1751,1556]},"num":15},{"id":"ja-16","name":"Panství Rossoliů","kind":"Jartar","on":{"jartar":[2387,955]},"num":16}];
+const ANNOTATIONS = [{"map":"sever","type":"area","place":"havrani-skala","color":"rudka","label":[640,196],"pts":[[552,219],[579,196],[611,181],[646,173],[675,177],[730,213],[727,247],[702,272],[668,283],[633,286],[598,288],[564,279],[543,252]]},{"map":"sever","type":"area","place":"velecervova-jeskyne","color":"rudka","label":[1100,176],"pts":[[1024,167],[1056,155],[1071,153],[1107,153],[1122,198],[1087,205],[1052,208],[1019,197]]},{"map":"sever","type":"area","place":"beorunova-studna","color":"rudka","label":[1492,122],"pts":[[1446,163],[1468,137],[1503,137],[1537,157],[1539,189],[1505,194],[1471,185]]},{"map":"sever","type":"area","place":"prakamen","color":"rudka","label":[1400,226],"pts":[[1390,241],[1436,226],[1455,254],[1444,286],[1415,307],[1381,303],[1372,272]]},{"map":"sever","type":"area","place":"morgurova-mohyla","color":"rudka","label":[862,428],"pts":[[748,344],[770,317],[797,294],[829,276],[858,290],[856,324],[844,357],[824,386],[763,422],[733,376]]},{"map":"sever","type":"area","place":"les-tvari","color":"rudka","label":[812,506],"pts":[[704,522],[731,503],[771,503],[840,524],[838,556],[808,572],[772,573],[737,567],[705,554]]},{"map":"sever","type":"area","place":"kamenisko","color":"rudka","label":[1592,514],"pts":[[1477,478],[1511,468],[1544,467],[1571,468],[1595,490],[1537,521],[1502,521],[1470,507]]},{"map":"sever","type":"area","place":"strom-praotce","color":"rudka","label":[1480,574],"pts":[[1365,606],[1389,580],[1419,561],[1449,554],[1480,550],[1515,553],[1543,573],[1545,605],[1519,628],[1487,644],[1454,656],[1419,663],[1384,661],[1358,639]]},{"map":"sever","type":"area","place":"pazourek","color":"rudka","label":[1236,742],"pts":[[1182,740],[1203,713],[1227,713],[1232,778],[1209,804],[1176,805],[1169,773]]},{"map":"sever","type":"area","place":"oko-vseotce","color":"modr","label":[1262,104],"pts":[[1351,119],[1344,134],[1325,145],[1299,149],[1273,145],[1254,134],[1247,119],[1254,104],[1273,93],[1299,89],[1325,93],[1344,104]]},{"map":"sever","type":"pin","place":"bilozar","color":"inkoust","label":[1052,382],"pts":[[1052,358]]},{"map":"stribrne-pomezi","type":"area","place":"beorunova-studna","color":"rudka","label":null,"pts":[[719,248],[730,229],[754,225],[782,224],[808,227],[831,236],[840,257],[824,275],[801,281],[776,280],[752,276],[729,269]]},{"map":"stribrne-pomezi","type":"area","place":"prakamen","color":"rudka","label":null,"pts":[[544,456],[560,437],[582,428],[606,428],[629,432],[649,444],[660,466],[649,485],[625,491],[600,490],[577,485],[555,476]]},{"map":"stribrne-pomezi","type":"area","place":"kamenisko","color":"rudka","label":null,"pts":[[975,862],[992,845],[1017,841],[1041,843],[1064,852],[1081,868],[1077,891],[1056,905],[1032,907],[1007,907],[984,901],[969,884]]},{"map":"okoli-fendelinu","type":"area","place":"morgurova-mohyla","color":"rudka","label":[1040,300],"pts":[[1136,145],[1111,183],[1076,224],[1048,262],[1023,300],[997,363],[985,436],[1007,480],[1035,518],[1070,546],[1114,562],[1165,559],[1196,521],[1234,489],[1269,455],[1304,420],[1329,379],[1354,338],[1379,294],[1395,249],[1414,202],[1430,161]],"open":true},{"map":"okoli-fendelinu","type":"area","place":"les-tvari","color":"rudka","label":[1155,1285],"pts":[[1076,1288],[1108,1253],[1184,1240],[1225,1256],[1247,1300],[1180,1341],[1130,1338],[1083,1329]]},{"map":"okoli-fendelinu","type":"area","place":"druid-cervenka","color":"modr","label":[1430,1500],"pts":[[1711,1499],[1683,1543],[1604,1578],[1490,1598],[1363,1598],[1250,1578],[1171,1543],[1143,1499],[1171,1455],[1250,1420],[1363,1401],[1490,1401],[1604,1420],[1683,1455]]},{"map":"okoli-fendelinu","type":"pin","place":"gauntlgrym","color":"inkoust","label":[860,765],"pts":[[846,830]]},{"map":"okoli-fendelinu","type":"pin","place":"vytrvaly-pristav","color":"inkoust","label":[310,1130],"pts":[[300,1073]]},{"map":"dessarinske-udoli","type":"area","place":"pazourek","color":"rudka","label":[1080,684],"pts":[[1148,524],[1130,537],[1113,551],[1098,565],[1081,578],[1042,609],[1027,624],[1013,641],[1001,658],[992,679],[982,700],[982,723],[989,746],[999,767],[1016,784],[1036,792],[1059,787],[1081,778],[1104,770],[1124,760]],"open":true},{"map":"dessarinske-udoli","type":"pin","place":"vez-moos","color":"inkoust","label":[434,466],"pts":[[434,436]]},{"map":"harshnag","type":"pin","place":"havrani-skala","color":"rudka","label":[90,282],"pts":[[198,282]]},{"map":"harshnag","type":"pin","place":"morgurova-mohyla","color":"rudka","label":[413,458],"pts":[[367,480]]},{"map":"harshnag","type":"pin","place":"les-tvari","color":"rudka","label":[359,626],"pts":[[343,681]]},{"map":"harshnag","type":"pin","place":"pazourek","color":"rudka","label":[844,883],"pts":[[853,948]]},{"map":"harshnag","type":"pin","place":"strom-praotce","color":"rudka","label":[1177,885],"pts":[[1170,767]]},{"map":"harshnag","type":"pin","place":"kamenisko","color":"rudka","label":[1260,556],"pts":[[1294,625]]},{"map":"harshnag","type":"pin","place":"prakamen","color":"rudka","label":[1171,278],"pts":[[1168,340]]},{"map":"harshnag","type":"pin","place":"beorunova-studna","color":"rudka","label":[1253,132],"pts":[[1254,248]]},{"map":"harshnag","type":"pin","place":"velecervova-jeskyne","color":"rudka","label":[731,195],"pts":[[726,239]]},{"map":"harshnag","type":"pin","place":"oko-vseotce","color":"modr","label":[978,123],"pts":[[980,185]]},{"map":"harshnag","type":"pin","place":"bilozar","color":"inkoust","label":[705,482],"pts":[[694,506]]},{"map":"harshnag","type":"pin","place":"mirabar","color":"inkoust","label":[423,278],"pts":[[416,341]]},{"map":"harshnag","type":"pin","place":"luskan","color":"inkoust","label":[159,421],"pts":[[140,476]]},{"map":"harshnag","type":"pin","place":"stribroluni","color":"inkoust","label":[1128,470],"pts":[[1123,529]]},{"map":"harshnag","type":"pin","place":"velehaj","color":"inkoust","label":[1028,580],"pts":[[1139,601]]},{"map":"harshnag","type":"pin","place":"dlouhe-sedlo","color":"inkoust","label":[623,645],"pts":[[528,590]]},{"map":"harshnag","type":"pin","place":"letohrad","color":"inkoust","label":[275,755],"pts":[[201,720]]},{"map":"harshnag","type":"pin","place":"jartar","color":"inkoust","label":[715,756],"pts":[[703,782]]},{"map":"harshnag","type":"pin","place":"trojkanec","color":"inkoust","label":[503,850],"pts":[[598,793]]},{"map":"sever","type":"route","name":"Zelená trasa","color":"zelen","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[653,582],[689,614],[706,647],[717,701],[766,696],[792,667],[845,614],[911,605],[977,625],[1003,642],[1067,643],[1056,713],[1040,770],[1056,798],[1109,766],[1200,742],[1195,673],[1230,605],[1300,576],[1360,557],[1399,581],[1439,614],[1492,594],[1538,497],[1558,456],[1591,409],[1604,354],[1564,324],[1538,304],[1531,238],[1506,166],[1459,185],[1436,248],[1432,310],[1386,383],[1307,394],[1208,374],[1162,407],[1096,409],[1052,361],[1122,354],[1146,293],[1102,238],[1036,198],[1092,143],[1149,143],[1228,106],[1299,125]]},{"map":"sever","type":"route","name":"Červená trasa","color":"rudka","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[653,582],[643,535],[660,502],[713,473],[766,423],[858,403],[950,394],[1052,359],[1116,337],[1131,264],[1056,218],[1036,172],[1092,139],[1102,178],[1208,169],[1294,191],[1360,231],[1436,248],[1446,198],[1506,164],[1538,198],[1545,277],[1604,350],[1597,423],[1538,491],[1525,568],[1439,618],[1380,581],[1300,581],[1234,614],[1201,673],[1200,737],[1185,726],[1188,660],[1241,594],[1333,555],[1393,502],[1386,436],[1300,396],[1221,383],[1267,350],[1307,317],[1333,224],[1366,158],[1307,129]]},{"map":"stribrne-pomezi","type":"route","name":"Přes Sundabar a Měsíční les","color":"modr","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[942,1076],[1030,981],[1019,884],[1023,822],[1035,732],[1052,667],[1048,601],[981,530],[935,508],[946,460],[911,411],[884,327],[827,285],[791,336],[765,380],[716,398],[712,451],[663,508],[588,548],[539,632],[442,658],[380,667],[287,645],[203,638],[18,687]]},{"map":"stribrne-pomezi","type":"route","name":"Přes Veleháj a Stříbroluní","color":"modr","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[1019,884],[871,871],[752,901],[594,910],[588,795],[566,751],[579,689],[539,632]]},{"map":"dessarinske-udoli","type":"route","name":"Podél řeky Dessarin","color":"modr","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[42,204],[112,176],[242,174],[353,209],[417,236],[520,252],[683,232],[692,297],[674,352],[660,436],[627,491],[641,565],[641,639],[623,686],[637,727],[690,747],[771,686],[836,612],[920,561],[1036,586]]},{"map":"dessarinske-udoli","type":"route","name":"Přes Západní most","color":"modr","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[417,236],[401,371],[379,570],[465,602],[558,690],[637,727]]},{"map":"okoli-fendelinu","type":"route","name":"Z Letohradu k Trojkanci","color":"modr","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[505,1516],[567,1600],[727,1751],[840,1996],[887,2269],[1037,2250],[1188,2203],[1320,2146],[1433,1977],[1659,1808],[1819,1695],[1866,1657],[2017,1666],[2145,1700]]},{"map":"okoli-fendelinu","type":"route","name":"Do Gauntlgrymu","color":"rudka","layer":"trasy","note":"Plánovaná trasa za runami.","pts":[[505,1516],[557,1487],[717,1318],[849,1054],[896,885],[892,772]]}];
+const GAZETTEER = [["Moře plujících ledů",196,145],["Kotlina Ledového vichru",425,95],["Kelvinova mohyla",524,117],["Bryn Shander",504,157],["Železník",414,195],["Desetiměstí",480,202],["Psokámen",470,223],["Ohnišov",418,312],["Aurilsbarg",225,273],["Ledový štít",216,237],["Klauthovo údolí",577,232],["Reghedský ledovec",708,88],["Mirabarské doly",810,227],["Černobrodský přechod",633,369],["Xantharlova tvrz",859,324],["Skaliska",788,376],["Údolí Khedrun",945,222],["Páteř světa",1052,130],["Stínový les",1040,287],["Průsmyk padlých",1202,206],["Mrazivé kopce",1245,274],["Nekonečné ledové moře",1417,74],["Chladný les",1595,146],["Druarský les",1518,210],["Měsíční les",1382,300],["Mitrilová síň",1290,321],["Kamenice",1281,332],["Říční sráz",1208,371],["Hrad Zymorven",1307,389],["Nesmé",1163,414],["Citadela Felbarr",1540,308],["Citadela Adbar",1805,258],["Ledové věže",1740,121],["Hrad Jelenec",1846,168],["Jelení údolí",1976,168],["Ledové hory",1950,242],["Vordrornův hvozd",1865,327],["Závěje",1740,337],["Nová bašta",1653,382],["Jestřábí hnízdo",1480,387],["Sundabar",1591,408],["Ascore",1913,365],["Arnský les",1875,402],["Netherilské hory",1746,446],["Jalantar",1555,455],["Tvrz Předpeklí",1727,545],["Olostinovo panství",1348,546],["Zvučící rohy",1232,605],["Noanarova držba",1257,632],["Ztracené štíty",1376,662],["Daleký les",1817,587],["Velká blata",1235,490],["Gryfí hnízdo",1019,428],["Surbrinské kopce",1009,487],["Žárná hora",692,497],["Zelený les",786,544],["Helmova država",704,609],["Hvězdnokové kopce",900,540],["Mečové hory",866,706],["Leilon",726,774],["Bahna padlých",745,832],["Karnathský hostinec",798,828],["Hvozd kamenné zahrady",900,750],["Západní most",972,740],["Kamenný most",1041,773],["Beliard",1057,797],["Sumberské vrchy",990,825],["Dessarinské vrchy",1090,698],["Červený Modřín",950,852],["Kheldell",868,886],["Západní les",880,922],["Trnová država",767,915],["Červená skaliska",723,955],["Pevnost Dráp",777,972],["Loďařský hostinec",1003,938],["Drakotvrz",1023,948],["Amphail",920,980],["Zlatopole",995,993],["Rassalantar",897,1036],["Pusté kopce",1132,1027],["Uluvin",1231,1010],["Hvězdné hory",1391,748],["Jednorožčí tok",1318,945],["Zářné vodopády",1493,932],["Orlbar",1586,960],["Hromvody",1495,989],["Zelbros",1433,1020],["Jižní les",1474,1072],["Šedé hřebeny",1730,1123],["Lorkh",1670,1032],["Parnast",1851,1065],["Les Korouhvička",1905,1047],["Padlé země",1823,834],["Anauroch",2005,759],["Zmrzlé moře",2030,643],["Osamělé vřesoviště",1970,1195],["Zapomenutý hvozd",1861,1217],["Chelimberský močál",1816,1290],["Zastřené vrchy",1998,1281],["Vysoké vřesoviště",1415,1240],["Sekomber",1253,1115],["Julkoun",1175,1159],["Dýkobrod",1064,1192],["Noční kámen",978,1104],["Hvozd Hlubinov",1002,1077],["Hostinec Na přícestí",1125,1291],["Mlžný les",1197,1290],["Ještěří močál",1004,1240],["Kostice",376,1080],["Souostroví Korinn",470,1332]];
+const RUNES = ["Oheň","Led","Krev","Hora","Oblaka","Kámen","Bouře","Vznešenost","Smrt"];
+const STORY = [];
+// Small shared helpers. build.js joins src/js/*.js, in its listed order,
+// into the page's one <script>, after the data constants.
+
+// localStorage can throw (private mode, blocked site data): fall back to
+// memory, so everything still works for this visit.
+const store = (() => {
+  const memory = {};
+  return {
+    get(key) { try { return localStorage.getItem(key); } catch { return memory[key] ?? null; } },
+    set(key, value) { try { localStorage.setItem(key, value); return true; } catch { memory[key] = String(value); return false; } },
+  };
+})();
+
+const $ = id => document.getElementById(id);
+const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Lower case without accents, so "stribroluni" finds Stříbroluní.
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function svgEl(tag, attrs = {}, parent) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (parent) parent.append(el);
+  return el;
+}
+
+// Copies text; says so on the button, or offers it to copy by hand.
+async function copyText(btn, text, done) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { window.prompt('Zkopírujte ručně:', text); return; }
+  const before = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  btn.textContent = done;
+  setTimeout(() => { btn.textContent = before; }, 1800);
+}
+
+// Which map is showing, and zooming and panning it. One CSS transform moves
+// the image and the drawing over it together, so they always line up.
+
+const view = { map: null, scale: 1, tx: 0, ty: 0, atHome: true };
+let justPanned = false; // so that letting go of a drag isn't a click
+
+const mapById = Object.fromEntries(MAPS.map(m => [m.id, m]));
+// "Vysoký hvozd" is a close-up of another map rather than a picture itself.
+const canvasOf = id => mapById[mapById[id].view || id];
+const mapFile = m => (typeof IMAGES !== 'undefined' && IMAGES[m.id]) || `maps/${m.id}.webp`;
+const thumbFile = m => (typeof IMAGES !== 'undefined' && IMAGES['t-' + m.id]) || `maps/thumbs/${m.id}.webp`;
+
+function stageSize() {
+  const s = $('stage');
+  // The panel covers the right side of a wide screen, the bottom of a phone.
+  const open = !$('panel').hidden, phone = innerWidth <= 760;
+  const p = open ? $('panel').getBoundingClientRect() : null;
+  return { W: s.clientWidth - (open && !phone ? p.width : 0), H: s.clientHeight - (open && phone ? p.height : 0) };
+}
+
+function fitScale() {
+  const { W, H } = stageSize();
+  return Math.min(W / view.map.w, H / view.map.h);
+}
+const maxScale = () => Math.max(fitScale() * 4, 2.5);
+
+function applyView() {
+  const { W, H } = stageSize(), m = view.map;
+  view.scale = clampNum(view.scale, fitScale(), maxScale());
+  const w = m.w * view.scale, h = m.h * view.scale;
+  view.tx = w <= W ? (W - w) / 2 : clampNum(view.tx, W - w, 0);
+  view.ty = h <= H ? (H - h) / 2 : clampNum(view.ty, H - h, 0);
+  $('zoom').style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.scale})`;
+  // Lettering and pins grow with the map, but far more slowly than it does.
+  view.k = Math.pow(clampNum(view.scale / fitScale(), 1, 8), 0.3) * clampNum(W / 1100, 0.72, 1) / view.scale;
+  $('overlay').style.setProperty('--k', view.k);
+  document.querySelectorAll('#overlay [data-at]').forEach(placeAt);
+}
+
+function placeAt(el) {
+  const [x, y] = el.dataset.at.split(',');
+  el.setAttribute('transform', `translate(${x} ${y}) scale(${view.k})`);
+}
+
+function goHome() {
+  const { W, H } = stageSize(), m = view.map, fit = fitScale();
+  // A whole landscape map would be a thin strip on an upright phone.
+  const cover = Math.max(W / m.w, H / m.h);
+  view.scale = H > W && innerWidth <= 760 && cover > fit * 1.25 ? Math.min(cover, fit * 2.2) : fit;
+  view.tx = (W - m.w * view.scale) / 2; view.ty = (H - m.h * view.scale) / 2;
+  view.atHome = true;
+  applyView();
+}
+
+function zoomTo([x0, y0, x1, y1]) {
+  const { W, H } = stageSize();
+  view.scale = clampNum(Math.min(W / (x1 - x0), H / (y1 - y0)), fitScale(), maxScale());
+  view.tx = W / 2 - (x0 + x1) / 2 * view.scale; view.ty = H / 2 - (y0 + y1) / 2 * view.scale;
+  view.atHome = false;
+  applyView();
+}
+
+// Brings a point into the middle, close enough to read what's round it.
+function flyTo([x, y], mark) {
+  const { W, H } = stageSize();
+  view.scale = clampNum(Math.max(view.scale, fitScale() * 2), fitScale(), maxScale());
+  view.tx = W / 2 - x * view.scale; view.ty = H / 2 - y * view.scale;
+  view.atHome = false;
+  if (mark) {
+    document.querySelectorAll('.found').forEach(e => e.parentNode.remove());
+    const g = svgEl('g', { 'data-at': `${x},${y}` }, $('g-live'));
+    svgEl('circle', { r: 20, class: 'found' }, g);
+    setTimeout(() => g.remove(), 3100);
+  }
+  applyView();
+}
+
+function zoomAt(factor, px, py) {
+  const next = clampNum(view.scale * factor, fitScale(), maxScale()), f = next / view.scale;
+  view.tx = px - (px - view.tx) * f; view.ty = py - (py - view.ty) * f;
+  view.scale = next; view.atHome = false;
+  applyView();
+}
+function zoomStep(factor) { const { W, H } = stageSize(); zoomAt(factor, W / 2, H / 2); }
+
+function toMap(e) {
+  const r = $('stage').getBoundingClientRect();
+  return [(e.clientX - r.left - view.tx) / view.scale, (e.clientY - r.top - view.ty) / view.scale];
+}
+
+function setMap(id) {
+  const m = canvasOf(id);
+  if (view.map !== m) {
+    view.map = m;
+    const z = $('zoom'), img = $('map-img');
+    z.style.width = m.w + 'px'; z.style.height = m.h + 'px';
+    img.removeAttribute('src');
+    img.style.backgroundImage = `url("${thumbFile(m)}")`; // shown until the sharp one arrives
+    img.src = mapFile(m);
+    img.alt = `Mapa: ${m.name}`;
+    $('overlay').setAttribute('viewBox', `0 0 ${m.w} ${m.h}`);
+    drawMap();
+  }
+  if (mapById[id].view) zoomTo(mapById[id].frame); else goHome();
+}
+
+// How much one wheel event zooms, by how far it scrolled: a mouse wheel
+// sends one big step a notch, a trackpad dozens of tiny ones a swipe, and a
+// trackpad pinch even smaller ones with ctrlKey set.
+function wheelFactor(e) {
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1;
+  const notches = e.deltaY * unit / 100;
+  return Math.pow(1.15, -(e.ctrlKey ? clampNum(notches * 7, -1, 1) : clampNum(notches, -3, 3)));
+}
+
+function initView() {
+  const stage = $('stage'), pointers = new Map();
+  let last = null, start = null, pinch = null;
+  const ui = e => e.target.closest('#layers,#zoomer,#dock,#drawbar');
+  const metrics = () => {
+    const [a, b] = [...pointers.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+
+  stage.addEventListener('wheel', e => {
+    if (ui(e)) return;
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    if (e.deltaY) zoomAt(wheelFactor(e), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', e => {
+    if (ui(e) || (e.pointerType === 'mouse' && e.button > 1)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    justPanned = false;
+    if (pointers.size === 2) { drawCancel(); pinch = metrics(); last = null; return; }
+    // While drawing, one finger draws; two fingers or the middle button move.
+    if (e.button === 0 && drawStart(e)) { stage.setPointerCapture(e.pointerId); return; }
+    last = start = { x: e.clientX, y: e.clientY };
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2 && pinch) {
+      const now = metrics(), r = stage.getBoundingClientRect();
+      view.tx += now.x - pinch.x; view.ty += now.y - pinch.y;
+      zoomAt(pinch.d ? now.d / pinch.d : 1, now.x - r.left, now.y - r.top);
+      pinch = now; justPanned = true;
+      return;
+    }
+    if (drawMove(e) || !last) return;
+    if (!justPanned && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) {
+      justPanned = true;
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('panning');
+      hideTip();
+    }
+    if (!justPanned) return;
+    view.tx += e.clientX - last.x; view.ty += e.clientY - last.y;
+    last = { x: e.clientX, y: e.clientY };
+    view.atHome = false;
+    applyView();
+  });
+
+  const end = e => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (e.type === 'pointerup') drawEnd(e); else drawCancel();
+    if (pointers.size < 2) pinch = null;
+    last = null;
+    stage.classList.remove('panning');
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  addEventListener('resize', () => { if (view.map) view.atHome ? goHome() : applyView(); });
+}
+
+// Turning points into inked lines. The notes in data/annotations.json and
+// what visitors sketch themselves go through the same code, so a rough
+// sketch already looks like the rest of the map.
+
+// Drops the points a line doesn't need (Ramer–Douglas–Peucker).
+function simplify(pts, tolerance) {
+  if (pts.length < 3) return pts;
+  const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1], len = Math.hypot(bx - ax, by - ay);
+  let far = 0, index = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i];
+    const d = len ? Math.abs((by - ay) * x - (bx - ax) * y + bx * ay - by * ax) / len : Math.hypot(x - ax, y - ay);
+    if (d > far) { far = d; index = i; }
+  }
+  if (far <= tolerance) return [pts[0], pts[pts.length - 1]];
+  return [...simplify(pts.slice(0, index + 1), tolerance).slice(0, -1), ...simplify(pts.slice(index), tolerance)];
+}
+
+// A smooth curve through the points (Catmull–Rom, as Béziers).
+function smoothPath(pts, closed) {
+  const n = pts.length;
+  if (n < 2) return '';
+  const at = i => closed ? pts[(i + n) % n] : pts[clampNum(i, 0, n - 1)];
+  const r = v => Math.round(v * 10) / 10;
+  let d = `M${r(pts[0][0])} ${r(pts[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${r(c[0])} ${r(c[1])}`;
+  }
+  return closed ? d + 'Z' : d;
+}
+
+const MARKS = {
+  hotovo: 'M-9 0l6 7L9-9l-2-1.5L-3 2.500l-4-4z',
+  ztraceno: 'M-8-6l6 6-6 6 2 2 6-6 6 6 2-2-6-6 6-6-2-2-6 6-6-6z',
+};
+
+// Draws one shape and returns its <g>. `labels` is where its lettering
+// goes (over every line on the map).
+function drawShape(s, parent, labels) {
+  const closed = s.type === 'area' && !s.open;
+  const status = { hotovo: ' is-done', ztraceno: ' is-lost' }[s.status] || '';
+  const g = svgEl('g', { class: `${s.type} c-${s.color}${status}` }, parent);
+  if (s.type === 'pin') {
+    const [x, y] = s.pts[0], at = svgEl('g', { 'data-at': `${x},${y}` }, g);
+    svgEl('circle', { r: 16, fill: 'transparent' }, at);
+    svgEl('path', { d: 'M0-9L6 0 0 9-6 0z', class: 'mark' }, at);
+  } else if (s.type !== 'label') {
+    const d = smoothPath(s.pts, closed);
+    if (s.type === 'area') svgEl('path', { d, class: 'wash' }, g);
+    svgEl('path', { d, class: 'halo' }, g);
+    svgEl('path', { d, class: 'line' }, g);
+    if (s.type === 'route' && s.pts.length > 1) {
+      const [a, b] = s.pts.slice(-2);
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      const at = svgEl('g', { 'data-at': `${b[0]},${b[1]}` }, g);
+      svgEl('path', { d: 'M8 0L-7 7-3 0-7-7z', class: 'head', transform: `rotate(${turn})` }, at);
+    }
+  }
+  if (s.label && s.name) {
+    const t = svgEl('g', { class: `c-${s.color}`, 'data-at': s.label.join(',') }, labels);
+    const text = svgEl('text', { class: 'label' + status }, t);
+    svgEl('tspan', { class: 'name' }, text).textContent = s.name;
+    if (s.rune) svgEl('tspan', { class: 'rune', x: 0, dy: 16 }, text).textContent = `runa ${s.rune}`;
+    if (MARKS[s.status]) {
+      const half = (text.firstChild.getComputedTextLength() || s.name.length * 9) / 2 + 13;
+      svgEl('g', { transform: `translate(${-half} -5)`, class: s.status === 'hotovo' ? 'c-zelen' : 'c-rudka' }, t)
+        .append(svgEl('path', { d: MARKS[s.status], class: 'mark' }));
+    }
+    g.labelEl = t;
+  }
+  return g;
+}
+
+// What's drawn over the current map: notes, planned routes, places and the
+// frames of the closer maps.
+
+const placeById = Object.fromEntries(PLACES.map(p => [p.id, p]));
+const layers = Object.assign({ poznamky: true, trasy: false, nacrty: true }, JSON.parse(store.get('vrstvy') || '{}'));
+
+function showTip(text, x, y) {
+  const r = $('stage').getBoundingClientRect(), t = $('tip');
+  t.textContent = text; t.style.left = x - r.left + 'px'; t.style.top = y - r.top + 'px';
+  t.classList.add('show');
+}
+function hideTip() { $('tip').classList.remove('show'); }
+
+// Makes a drawn thing work as a button: mouse, touch and keyboard.
+function clickable(g, name, open) {
+  g.classList.add('hit');
+  g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', name);
+  g.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons && !draw.on) showTip(name, e.clientX, e.clientY); });
+  g.addEventListener('pointerleave', hideTip);
+  g.addEventListener('focus', () => { if (g.matches(':focus-visible')) { const r = g.getBoundingClientRect(); showTip(name, r.left + r.width / 2, r.top + r.height / 2); } });
+  g.addEventListener('blur', hideTip);
+  g.addEventListener('click', () => { if (!justPanned && !draw.on) { hideTip(); open(); } });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+}
+
+function drawMap() {
+  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-places', 'g-labels', 'g-live']) $(id).replaceChildren();
+  const here = view.map.id;
+
+  for (const m of MAPS.filter(m => m.parent === here && m.frame)) {
+    const [x0, y0, x1, y1] = m.frame;
+    svgEl('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, class: 'frame', 'data-frame': m.id }, $('g-frames'));
+  }
+
+  const noted = new Set();
+  // Big outlines first, so a small one inside a big one can still be clicked.
+  const size = a => { const xs = a.pts.map(p => p[0]), ys = a.pts.map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
+  for (const a of ANNOTATIONS.filter(a => a.map === here).sort((a, b) => size(b) - size(a))) {
+    const p = placeById[a.place];
+    const g = drawShape({ ...a, name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $(a.type === 'route' ? 'g-routes' : 'g-areas'), $('g-labels'));
+    if (!p) { clickable(g, a.name, () => openRoute(a)); continue; }
+    noted.add(p.id);
+    g.dataset.place = p.id;
+    clickable(g, p.name, () => go(currentMapId, p.id));
+    if (g.labelEl) { g.labelEl.style.cursor = 'pointer'; g.labelEl.addEventListener('click', () => { if (!justPanned && !draw.on) go(currentMapId, p.id); }); }
+  }
+
+  for (const p of PLACES.filter(p => p.on[here] && !noted.has(p.id))) {
+    // Places whose own map can be opened get a red dot; the rest only
+    // light up, since the map already names them.
+    const g = svgEl('g', { class: p.opens || p.kind === 'Fendelin' ? 'town' : 'spot', 'data-place': p.id, 'data-at': p.on[here].join(',') }, $('g-places'));
+    svgEl('circle', { r: 17, fill: 'transparent' }, g);
+    svgEl('circle', { r: p.kind === 'Jartar' ? 14 : p.opens ? 7.5 : p.kind === 'Fendelin' ? 6 : 10, class: 'dot' }, g);
+    clickable(g, p.name, () => go(currentMapId, p.id));
+  }
+  drawSketches();
+  applyLayers();
+}
+
+function applyLayers() {
+  const here = view.map.id;
+  $('g-areas').style.display = $('g-labels').style.display = layers.poznamky ? '' : 'none';
+  $('g-routes').style.display = layers.trasy ? '' : 'none';
+  $('g-sketch').style.display = layers.nacrty ? '' : 'none';
+  $('layer-routes').hidden = !ANNOTATIONS.some(a => a.map === here && a.type === 'route');
+  $('layer-sketch').hidden = !sketches.some(s => s.map === here);
+  document.querySelectorAll('[data-layer]').forEach(i => { i.checked = layers[i.dataset.layer]; });
+}
+
+function setLayer(name, on) {
+  layers[name] = on;
+  store.set('vrstvy', JSON.stringify(layers));
+  applyLayers();
+}
+
+function highlightPlace(id) {
+  document.querySelectorAll('.hit.on').forEach(e => e.classList.remove('on'));
+  if (id) document.querySelectorAll(`[data-place="${id}"]`).forEach(e => e.classList.add('on'));
+}
+
+function renderNav(id) {
+  const trail = [];
+  for (let m = mapById[id]; m; m = mapById[m.parent]) trail.unshift(m);
+  $('crumbs').innerHTML = trail.map((m, i) => i === trail.length - 1 ? `<b aria-current="page">${esc(m.name)}</b>` : `<a href="#/${m.id}">${esc(m.name)}</a><i>›</i>`).join('');
+  document.title = id === 'sever' ? 'Mapa Severu' : `${mapById[id].name} · Mapa Severu`;
+  $('dock').innerHTML = MAPS.filter(m => m.parent === view.map.id && m.id !== id).map(m => `<a href="#/${m.id}" data-shows="${m.id}">${esc(m.name)}</a>`).join('');
+  $('dock').querySelectorAll('a').forEach(a => {
+    const f = document.querySelector(`[data-frame="${a.dataset.shows}"]`), show = on => f?.classList.toggle('on', on);
+    for (const [e, on] of [['mouseenter', 1], ['focus', 1], ['mouseleave', 0], ['blur', 0]]) a.addEventListener(e, () => show(!!on));
+  });
+}
+
+// The sheet at the side: a place, the atlas, the story, the runes, search.
+
+const STATUS = { hotovo: 'Prozkoumáno', ztraceno: 'Předběhli nás', hledame: 'Ještě jsme tam nebyli' };
+let panelKind = null, panelFrom = null;
+
+function openPanel(kind, html) {
+  const wasOpen = !$('panel').hidden;
+  if (!wasOpen) panelFrom = document.activeElement;
+  panelKind = kind;
+  $('panel-body').innerHTML = html;
+  $('panel').hidden = false;
+  $('panel').scrollTop = 0;
+  document.body.classList.add('panel-open');
+  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', b.dataset.action === kind));
+  if (!wasOpen && view.map) view.atHome ? goHome() : applyView();
+}
+
+function hidePanel() {
+  if ($('panel').hidden) return;
+  $('panel').hidden = true; panelKind = null;
+  document.body.classList.remove('panel-open');
+  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', false));
+  highlightPlace(null);
+  if (view.map) view.atHome ? goHome() : applyView();
+  if (panelFrom?.isConnected) panelFrom.focus({ preventScroll: true });
+}
+
+const sessionsAt = id => STORY.filter(s => s.places.includes(id));
+
+function placePanel(p) {
+  const maps = Object.keys(p.on).filter(m => m !== view.map.id);
+  const told = sessionsAt(p.id);
+  openPanel('place', `<h1>${esc(p.name)}</h1><p class="kind">${esc(p.num ? `Jartar, číslo ${p.num}` : p.kind)}</p>
+    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}${p.rune ? `, máme runu ${esc(p.rune)}` : ''}</p>` : ''}
+    ${p.text && p.text.replace('.', '') !== STATUS[p.status] ? `<p>${esc(p.text)}</p>` : ''}
+    ${p.opens && p.opens !== view.map.id ? `<p><a class="btn" href="#/${p.opens}">Otevřít mapu</a></p>` : ''}
+    ${told.length ? `<h2>V příběhu</h2><ul class="list">${told.map(s => `<li><a href="#/pribeh/${s.id}"><span>${esc(s.title)}</span><small>${esc(s.label)}</small></a></li>`).join('')}</ul>` : ''}
+    ${maps.length ? `<h2>Na dalších mapách</h2><ul class="list">${maps.map(m => `<li><a href="#/${m}/${p.id}">${esc(mapById[m].name)}</a></li>`).join('')}</ul>` : ''}
+    <p><button class="quiet" data-action="copy-link">Zkopírovat odkaz</button></p>`);
+  highlightPlace(p.id);
+}
+
+function openRoute(a) {
+  openPanel('route', `<h1>${esc(a.name)}</h1><p class="kind">Trasa</p><p>${esc(a.note || '')}</p>`);
+}
+
+function atlasPanel() {
+  const groups = [...new Set(MAPS.map(m => m.group))];
+  openPanel('atlas', '<h1>Mapy</h1>' + groups.map(g => `<h2>${esc(g)}</h2><div class="cards">${MAPS.filter(m => m.group === g).map(m =>
+    `<a href="#/${m.id}"${m.id === currentMapId ? ' aria-current="page"' : ''}><img src="${thumbFile(m)}" alt="" loading="lazy">${esc(m.name)}</a>`).join('')}</div>`).join(''));
+}
+
+function storyPanel(id) {
+  openPanel('story', '<h1>Příběh</h1>' + (STORY.length ? STORY.map(s => `<section class="session" id="s-${s.id}"><h2>${esc(s.title)}</h2><p class="kind">${esc(s.label)}</p>
+    ${s.text.map(t => `<p>${esc(t)}</p>`).join('')}
+    ${s.places.length ? `<div class="chips">${s.places.map(p => `<a href="#/${homeMapOf(placeById[p])}/${p}">${esc(placeById[p].name)}</a>`).join('')}</div>` : ''}</section>`).join('') : '<p>Zatím tu nic není.</p>'));
+  if (id) $(`s-${id}`)?.scrollIntoView();
+}
+// Where a link from the story leads: the map already open if it has the
+// place, else the first map that does.
+const homeMapOf = p => p.on[view.map?.id] ? view.map.id : Object.keys(p.on)[0];
+
+function runesPanel() {
+  const got = new Set(PLACES.map(p => p.rune).filter(Boolean));
+  const sites = PLACES.filter(p => p.status);
+  const map = view.map.id;
+  openPanel('runes', `<h1>Runy obrů</h1><p class="kind">Máme ${got.size} z ${RUNES.length}</p>
+    <div class="runes">${RUNES.map(r => `<span class="${got.has(r) ? 'got' : ''}">${esc(r)}</span>`).join('')}</div>
+    <h2>Mohyly</h2><ul class="list">${sites.map(p => `<li><a href="#/${p.on[map] ? map : 'sever'}/${p.id}"><span>${esc(p.name)}</span><small>${STATUS[p.status]}</small></a></li>`).join('')}</ul>`);
+}
+
+function searchPanel() {
+  openPanel('search', `<h1>Hledat</h1><input type="search" id="q" placeholder="Místo, mapa, událost" aria-label="Hledat"><ul class="list" id="results"></ul>`);
+  const q = $('q');
+  q.addEventListener('input', () => { $('results').innerHTML = searchResults(q.value); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') $('results').querySelector('a,button')?.click(); });
+  q.focus();
+}
+
+function searchResults(query) {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const hit = s => { const t = plain(s); return words.every(w => t.includes(w)); };
+  const rows = [
+    ...PLACES.filter(p => hit(p.name)).map(p => [p.name, p.kind, `href="#/${homeMapOf(p)}/${p.id}"`]),
+    ...MAPS.filter(m => hit(m.name)).map(m => [m.name, 'Mapa', `href="#/${m.id}"`]),
+    ...GAZETTEER.filter(g => hit(g[0])).map(g => [g[0], 'Na mapě Severu', `href="#/sever/@${g[1]},${g[2]}"`]),
+    ...STORY.filter(s => hit(`${s.title} ${s.text.join(' ')}`)).map(s => [s.title, s.label, `href="#/pribeh/${s.id}"`]),
+  ].slice(0, 40);
+  return rows.length ? rows.map(([a, b, link]) => `<li><a ${link}><span>${esc(a)}</span><small>${esc(b)}</small></a></li>`).join('') : '<li><p>Nic takového tu není.</p></li>';
+}
+
+// Drawing mode. Sketches stay in this browser; "Zkopírovat náčrty" turns
+// them into text to paste to Claude, who tidies them up and adds them to
+// data/annotations.json for everyone.
+
+const TOOLS = {
+  area: ['Oblast', 'Obkreslete oblast tahem. Uzavře se sama.'],
+  route: ['Trasa', 'Táhněte po cestě od začátku do cíle.'],
+  pin: ['Bod', 'Klepněte na místo.'],
+  label: ['Popisek', 'Klepněte tam, kde má být nápis.'],
+  free: ['Tužka', 'Kreslete, co chcete.'],
+  edit: ['Upravit', 'Klepněte na svůj náčrt a změňte popis, nebo ho smažte.'],
+};
+const COLORS = { rudka: 'Červená', modr: 'Modrá', zelen: 'Zelená', zlato: 'Zlatá', inkoust: 'Černá' };
+const draw = { on: false, tool: 'area', color: 'rudka', pts: null, live: null };
+let sketches = (() => { try { return JSON.parse(store.get('nacrty') || '[]'); } catch { return []; } })();
+
+function saveSketches() {
+  if (!store.set('nacrty', JSON.stringify(sketches))) $('draw-hint').textContent = 'Prohlížeč neukládá data. Náčrty si před zavřením stránky zkopírujte.';
+  drawSketches(); applyLayers();
+}
+
+function drawSketches() {
+  $('g-sketch').replaceChildren();
+  if (!view.map) return;
+  sketches.filter(s => s.map === view.map.id).forEach(s => {
+    const xs = s.pts.map(p => p[0]), ys = s.pts.map(p => p[1]);
+    const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    const label = s.type === 'label' ? s.pts[0] : s.type === 'pin' ? [s.pts[0][0], s.pts[0][1] + 26 * view.k] : mid;
+    const g = drawShape({ ...s, label }, $('g-sketch'), $('g-sketch'));
+    const open = () => editSketch(s);
+    clickable(g, s.name || TOOLS[s.type][0], open);
+    for (const el of [g, g.labelEl]) el?.addEventListener('click', () => { if (draw.on && draw.tool === 'edit') open(); });
+  });
+  document.querySelectorAll('#g-sketch [data-at]').forEach(placeAt);
+}
+
+function setDrawing(on) {
+  draw.on = on;
+  if (on) { closePanel(); setLayer('nacrty', true); }
+  $('drawbar').hidden = !on;
+  $('stage').classList.toggle('drawing', on);
+  document.body.classList.toggle('is-drawing', on);
+  document.querySelector('#tools [data-action=draw]').setAttribute('aria-pressed', on);
+  renderDrawbar();
+}
+
+function renderDrawbar() {
+  $('draw-tools').innerHTML = Object.entries(TOOLS).map(([k, [name]]) => `<button data-tool="${k}" aria-pressed="${k === draw.tool}">${name}</button>`).join('');
+  $('draw-colors').innerHTML = Object.entries(COLORS).map(([k, name]) => `<button class="c-${k}" data-color="${k}" aria-label="${name}" title="${name}" aria-pressed="${k === draw.color}"></button>`).join('');
+  $('draw-hint').textContent = `${TOOLS[draw.tool][1]} Mapu posunete dvěma prsty nebo prostředním tlačítkem myši.`;
+}
+
+function drawStart(e) {
+  if (!draw.on || draw.tool === 'edit') return false;
+  draw.pts = [toMap(e)];
+  return true;
+}
+function drawMove(e) {
+  if (!draw.pts) return false;
+  if (draw.tool === 'pin' || draw.tool === 'label') return true;
+  draw.pts.push(toMap(e));
+  draw.live?.remove();
+  draw.live = drawShape({ type: draw.tool === 'area' ? 'area' : 'free', open: true, color: draw.color, pts: draw.pts }, $('g-live'));
+  return true;
+}
+function drawCancel() { draw.pts = null; draw.live?.remove(); draw.live = null; }
+
+function drawEnd() {
+  if (!draw.pts) return;
+  let pts = draw.pts;
+  drawCancel();
+  const dot = draw.tool === 'pin' || draw.tool === 'label';
+  if (dot) pts = pts.slice(0, 1);
+  else {
+    // A tap isn't a line.
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 12 / view.scale) return;
+    // Pencil keeps its detail; outlines and routes get properly smoothed.
+    pts = simplify(pts, (draw.tool === 'free' ? 1 : 3.5) / view.scale);
+  }
+  const s = { id: Date.now().toString(36), map: view.map.id, type: draw.tool, color: draw.color, name: '', note: '', pts: pts.map(p => p.map(v => Math.round(v))) };
+  sketches.push(s);
+  saveSketches();
+  if (s.type !== 'free') editSketch(s, true);
+}
+
+function editSketch(s, isNew) {
+  const d = $('note'), f = d.querySelector('form');
+  f.elements.name.value = s.name; f.elements.note.value = s.note;
+  d.returnValue = 'cancel';
+  d.onclose = () => {
+    const gone = d.returnValue === 'delete' || (isNew && d.returnValue !== 'ok' && s.type === 'label');
+    if (d.returnValue === 'ok') { s.name = f.elements.name.value.trim(); s.note = f.elements.note.value.trim(); }
+    // A label without words would be an invisible one.
+    if (gone || (s.type === 'label' && !s.name)) sketches = sketches.filter(x => x !== s);
+    saveSketches();
+  };
+  d.showModal();
+}
+
+function undoSketch() {
+  const i = sketches.findLastIndex(s => s.map === view.map.id);
+  if (i < 0) return;
+  sketches.splice(i, 1);
+  saveSketches();
+}
+
+function sketchText() {
+  return `Náčrty z Mapy Severu (${sketches.length}). Uprav je a přidej do src/data/annotations.json.\n` +
+    '```json\n[\n' + sketches.map(({ id, ...s }) => JSON.stringify(s)).join(',\n') + '\n]\n```';
+}
+
+// Addresses and page-wide listeners.
+//   #/sever                  a map
+//   #/sever/les-tvari        a map with a place's page open
+//   #/sever/@1040,287        a map centred on a point (from the search)
+//   #/pribeh/3               the story, at one session
+// Every one can be bookmarked or sent to someone, and Back works.
+
+let currentMapId = 'sever';
+
+function go(map, place) {
+  const target = `#/${map}${place ? '/' + place : ''}`;
+  if (location.hash === target) route(); else location.hash = target;
+}
+
+function route() {
+  let parts = [];
+  try { parts = decodeURIComponent(location.hash).replace(/^#\/?/, '').split('/'); } catch { /* a mangled link: the big map */ }
+  const [first, second] = parts;
+  if (first === 'pribeh') {
+    if (!view.map) showMap('sever');
+    storyPanel(second);
+    return;
+  }
+  const id = mapById[first] ? first : 'sever', place = placeById[second];
+  const point = /^@(\d+),(\d+)$/.exec(second || '');
+  const changed = !view.map || currentMapId !== id;
+  if (changed) showMap(id);
+  if (place && place.on[view.map.id]) {
+    placePanel(place);
+    const [x, y] = place.on[view.map.id], { W, H } = stageSize();
+    const sx = x * view.scale + view.tx, sy = y * view.scale + view.ty;
+    if (sx < 40 || sy < 40 || sx > W - 40 || sy > H - 40) flyTo([x, y]);
+  } else if (point) {
+    if (innerWidth <= 760) hidePanel();
+    flyTo([+point[1], +point[2]], true);
+  } else hidePanel();
+}
+
+function showMap(id) {
+  drawCancel();
+  currentMapId = id;
+  setMap(id);
+  renderNav(id);
+}
+
+// Closes the panel, and takes the place or session out of the address.
+function closePanel() {
+  hidePanel();
+  if (location.hash.split('/').length > 2 || location.hash.startsWith('#/pribeh')) history.pushState(null, '', `#/${currentMapId}`);
+}
+
+const toggle = (kind, open) => () => panelKind === kind ? closePanel() : (setDrawing(false), open());
+const ACTIONS = {
+  atlas: toggle('atlas', atlasPanel),
+  story: toggle('story', () => storyPanel()),
+  runes: toggle('runes', runesPanel),
+  search: toggle('search', searchPanel),
+  draw: () => setDrawing(!draw.on),
+  close: closePanel,
+  'zoom-in': () => zoomStep(1.5),
+  'zoom-out': () => zoomStep(1 / 1.5),
+  'zoom-home': () => goHome(),
+  undo: undoSketch,
+  'copy-sketch': btn => sketches.length ? copyText(btn, sketchText(), 'Zkopírováno') : ($('draw-hint').textContent = 'Zatím tu není žádný náčrt.'),
+  'copy-link': btn => copyText(btn, location.href, 'Zkopírováno'),
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.action) ACTIONS[b.dataset.action](b);
+  if (b.dataset.tool) { draw.tool = b.dataset.tool; renderDrawbar(); }
+  if (b.dataset.color) { draw.color = b.dataset.color; renderDrawbar(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset.layer) setLayer(e.target.dataset.layer, e.target.checked); });
+document.addEventListener('keydown', e => {
+  if ($('note').open) return;
+  if (e.key === 'Escape') { if (draw.pts) drawCancel(); else if (draw.on) setDrawing(false); else closePanel(); }
+  if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); setDrawing(false); searchPanel(); }
+});
+// A link to where we already are changes no address, so nothing would happen.
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash) route(); });
+addEventListener('hashchange', route);
+
+initView();
+route();
+// Lettering is measured to place the ticks, so measure again in the real font.
+document.fonts?.ready.then(() => { drawMap(); applyView(); });
+
+</script>
+</body>
+</html>
