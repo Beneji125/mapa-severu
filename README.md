@@ -47,7 +47,9 @@ A named route needs no place; give it `"layer": "trasy"`.
 `tools/alignment.json` lists the same towns and landmarks on both maps. To
 improve a fit or add a map, edit it, run `node tools/align.js` (needs
 Playwright; it writes `docs/maps/over/` and `overlays.json`), then `node build.js`.
-Also run it after moving a place it lists under `marks`.
+
+A map with `"names": true` is laid without its printed names, which the site
+draws itself. Its clean picture and the names are in `tools/clean/`; `tools/erase.py` makes the picture.
 
 ## Hosting
 

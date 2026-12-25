@@ -36,7 +36,8 @@ data.ANNOTATIONS.forEach((a, i) => {
   if (!a.place && !a.name) bad(`${what}: chybí název`);
   if (!['area', 'pin', 'route', 'label', 'free'].includes(a.type)) bad(`${what}: neznámý druh "${a.type}"`);
   if (!['rudka', 'modr', 'zelen', 'zlato', 'inkoust'].includes(a.color)) bad(`${what}: neznámá barva "${a.color}"`);
-  a.pts.forEach(p => inside(a.map, p, what));
+  if (!a.pts && !places.get(a.place)?.on[a.map]) bad(`${what}: místo není na mapě "${a.map}"`);
+  (a.pts || []).forEach(p => inside(a.map, p, what));
 });
 for (const [name, x, y] of data.GAZETTEER) inside('sever', [x, y], name);
 for (const s of data.STORY) for (const p of s.places) if (!places.has(p)) bad(`sezení "${s.id}": neznámé místo "${p}"`);
@@ -44,7 +45,6 @@ for (const o of data.OVERLAYS) {
   const what = `překryv "${o.map}"`;
   if (!maps.has(o.map)) bad(`${what}: neznámá mapa`);
   inside(o.on, o.box.slice(0, 2), what); inside(o.on, o.box.slice(2), what);
-  for (const [p, xy] of Object.entries(o.marks)) { if (!places.has(p)) bad(`${what}: neznámé místo "${p}"`); inside(o.on, xy, what); }
   if (!fs.existsSync(at('docs/maps/over', `${o.map}.webp`))) bad(`chybí docs/maps/over/${o.map}.webp`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

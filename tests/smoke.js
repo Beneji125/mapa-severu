@@ -110,8 +110,6 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
       await says(page, '#crumbs b', 'Sever');
       const loaded = () => page.waitForFunction(() => { const i = document.querySelectorAll('#laid img'); return i.length === 1 && i[0].naturalWidth > 0; });
       await loaded();
-      const giants = OVERLAYS.find(o => o.map === 'harshnag');
-      await count(page, '#g-marks .at-mark', Object.keys(giants.marks).length);
       await page.fill('#strength', '40');
       assert.equal(await page.$eval('#laid', e => e.style.opacity), '0.4');
       await page.reload(); await loaded();
@@ -120,6 +118,11 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
       await count(page, '#laid img', 0);
       for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
       await count(page, '#laid img', OVERLAYS.length);
+      const shown = () => page.$$eval('#g-names text', all => all.filter(t => t.style.display !== 'none').length);
+      const few = await shown();
+      assert(few > 0 && few < OVERLAYS.find(o => o.names).names.length, 'only the names there is room for');
+      for (let i = 0; i < 3; i++) await page.click('[data-action=zoom-in]');
+      assert(await shown() > few, 'more names when closer');
     },
     async 'travelling between maps ends cleanly, or when interrupted'() {
       const page = await open('#/sever');

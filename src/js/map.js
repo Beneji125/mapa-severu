@@ -24,7 +24,7 @@ function clickable(g, name, open) {
 }
 
 function drawMap() {
-  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-places', 'g-marks', 'g-labels', 'g-live']) $(id).replaceChildren();
+  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-names', 'g-places', 'g-labels', 'g-live']) $(id).replaceChildren();
   const here = view.map.id;
 
   for (const m of MAPS.filter(m => m.parent === here && m.frame)) {
@@ -33,11 +33,12 @@ function drawMap() {
   }
 
   const noted = new Set();
-  // Big outlines first, so a small one inside a big one can still be clicked.
-  const size = a => { const xs = a.pts.map(p => p[0]), ys = a.pts.map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
+  // Big outlines first, so what's inside them can still be clicked.
+  const ptsOf = a => a.pts || [placeById[a.place].on[here]]; // a pin without its own spot sits on its place
+  const size = a => { const xs = ptsOf(a).map(p => p[0]), ys = ptsOf(a).map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
   for (const a of ANNOTATIONS.filter(a => a.map === here).sort((a, b) => size(b) - size(a))) {
     const p = placeById[a.place];
-    const g = drawShape({ ...a, name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $(a.type === 'route' ? 'g-routes' : 'g-areas'), $('g-labels'));
+    const g = drawShape({ ...a, pts: ptsOf(a), icon: { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $(a.type === 'route' ? 'g-routes' : 'g-areas'), $('g-labels'));
     if (!p) { clickable(g, a.name, () => openRoute(a)); continue; }
     noted.add(p.id);
     g.dataset.place = p.id;
@@ -77,6 +78,7 @@ function setLayer(name, on) {
   layers[name] = on;
   store.set('vrstvy', JSON.stringify(layers));
   applyLayers();
+  fitNames();
 }
 
 function highlightPlace(id) {

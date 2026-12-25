@@ -7,7 +7,8 @@
 // alignment.json lists the same spot on both maps, [name, x, y, X, Y]: first
 // the closer map, then the one under it. "towns" are printed dots and have to
 // meet; "land" (tips of forests, forks in roads) is matched more loosely.
-// "marks" are the places the closer map itself prints, not our guesses.
+// "names" says tools/clean/ has the map without its printed names, and what
+// they were; the site then draws them itself. "hole" is a corner to leave out.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, '..', ...p);
@@ -43,7 +44,7 @@ function spline(from, to, weights, loose = LOOSE) {
 // fills in between them, which is far quicker and looks the same.
 const STEP = 4;
 
-async function paint({ src, crop, ink, box, grid, cols, scale, step }) {
+async function paint({ src, crop, hole, ink, box, grid, cols, scale, step }) {
   const img = new Image(); img.src = src; await img.decode();
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const from = canvas(img.naturalWidth, img.naturalHeight), fc = from.getContext('2d', { willReadFrequently: true });
@@ -67,7 +68,7 @@ async function paint({ src, crop, ink, box, grid, cols, scale, step }) {
       const a = grid[j * cols + i][k], b = grid[j * cols + i + 1][k], c = grid[(j + 1) * cols + i][k], e = grid[(j + 1) * cols + i + 1][k];
       return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy;
     };
-    const sx = at(0), sy = at(1), edge = Math.min(sx - cx0, cx1 - sx, sy - cy0, cy1 - sy);
+    const sx = at(0), sy = at(1), edge = Math.min(sx - cx0, cx1 - sx, sy - cy0, cy1 - sy, hole ? Math.max(hole[0] - sx, hole[1] - sy) : 1e9);
     if (edge <= 0) continue;
     const px = Math.min(W - 2, Math.floor(sx)), py = Math.min(H - 2, Math.floor(sy)), u = sx - px, v = sy - py;
     const s = (py * W + px) * 4, t = (y * w + x) * 4;
@@ -86,7 +87,6 @@ async function paint({ src, crop, ink, box, grid, cols, scale, step }) {
 
 (async () => {
   const maps = Object.fromEntries(load('src/data/maps.json').map(m => [m.id, m]));
-  const places = Object.fromEntries(load('src/data/places.json').map(p => [p.id, p]));
   const browser = await chromium.launch(), page = await browser.newPage(), done = [];
   fs.mkdirSync(at('docs/maps/over'), { recursive: true });
   for (const a of load('tools/alignment.json')) {
@@ -108,14 +108,25 @@ async function paint({ src, crop, ink, box, grid, cols, scale, step }) {
       const inside = p[0] > cx0 && p[0] < cx1 && p[1] > cy0 && p[1] < cy1;
       if (inside && (r[0] - p[0]) * (d[1] - p[1]) - (r[1] - p[1]) * (d[0] - p[0]) <= 0) folds++;
     }
-    const src = `data:image/webp;base64,${fs.readFileSync(at(`docs/maps/${a.map}.webp`)).toString('base64')}`;
-    const url = await page.evaluate(paint, { src, crop: a.crop, ink: a.ink, box, grid, cols, scale: SCALE, step: STEP });
+    const src = `data:image/webp;base64,${fs.readFileSync(at(a.names ? `tools/clean/${a.map}.webp` : `docs/maps/${a.map}.webp`)).toString('base64')}`;
+    const url = await page.evaluate(paint, { src, crop: a.crop, hole: a.hole, ink: a.ink, box, grid, cols, scale: SCALE, step: STEP });
     if (!url.startsWith('data:image/webp')) throw new Error(`${a.map}: the browser could not write WebP`);
     const file = at(`docs/maps/over/${a.map}.webp`);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
-    // Dropped where the spline takes them, to compare with our own outlines.
-    const marks = Object.fromEntries(a.marks.map(id => [id, there(...places[id].on[a.map]).map(Math.round)]));
-    done.push({ map: a.map, on: a.on, box, marks });
+    const row = { map: a.map, on: a.on, box };
+    if (a.names) {
+      const own = load(`tools/clean/${a.map}.json`);
+      row.names = own.names.map(([name, kind, , line]) => {
+        const [p, q] = [line[0], line.at(-1)].map(p => there(...p)), mid = line.length % 2 ? there(...line[(line.length - 1) / 2]) : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        return [name, kind, ...mid.map(Math.round), Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI)];
+      });
+      // Mounds have the site's own pins. A town both maps print goes on its dot.
+      for (const [name, kind, spot] of own.places) if (kind !== 'mound') {
+        const both = a.towns.find(t => Math.hypot(t[1] - spot[0], t[2] - spot[1]) < 6);
+        row.names.push([name, kind, ...(both ? [both[3], both[4]] : there(...spot).map(Math.round))]);
+      }
+    }
+    done.push(row);
     const miss = a.towns.map(r => { const p = there(r[1], r[2]); return Math.hypot(p[0] - r[3], p[1] - r[4]); });
     // How far the closer map's edges reach on the one under it, unbent: "frame" in maps.json.
     const line = (v, w) => { const n = v.length, mv = v.reduce((s, q) => s + q) / n, mw = w.reduce((s, q) => s + q) / n, k = v.reduce((s, q, i) => s + (q - mv) * (w[i] - mw), 0) / v.reduce((s, q) => s + (q - mv) ** 2, 0); return x => Math.round(mw + k * (x - mv)); };

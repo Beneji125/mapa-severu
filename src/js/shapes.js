@@ -30,6 +30,12 @@ function smoothPath(pts, closed) {
   return closed ? d + 'Z' : d;
 }
 
+// A mound's marker: its dome, as on the printed maps, on a disc that says by
+// colour and corner sign how we did there.
+const ICONS = {
+  mound: 'M-6.500 4.500a6.500 7 0 0 1 13 0z',
+  eye: 'M-7.500 0Q0-7.500 7.500 0Q0 7.500-7.500 0zM0-2.300a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 1 0 0-4.600z',
+};
 const MARKS = {
   hotovo: 'M-9 0l6 7L9-9l-2-1.5L-3 2.500l-4-4z',
   ztraceno: 'M-8-6l6 6-6 6 2 2 6-6 6 6 2-2-6-6 6-6-2-2-6 6-6-6z',
@@ -44,7 +50,11 @@ function drawShape(s, parent, labels) {
   if (s.type === 'pin') {
     const [x, y] = s.pts[0], at = svgEl('g', { 'data-at': `${x},${y}` }, g);
     svgEl('circle', { r: 16, fill: 'transparent' }, at);
-    svgEl('path', { d: 'M0-9L6 0 0 9-6 0z', class: 'mark' }, at);
+    if (s.icon) {
+      svgEl('circle', { r: 11, class: 'disc' }, at);
+      svgEl('path', { d: ICONS[s.icon], class: 'glyph' }, at);
+      if (MARKS[s.status]) svgEl('path', { d: MARKS[s.status], class: 'mark', transform: 'translate(10 -9) scale(.72)' }, svgEl('g', { class: s.status === 'hotovo' ? 'c-zelen' : 'c-inkoust' }, at));
+    } else svgEl('path', { d: 'M0-9L6 0 0 9-6 0z', class: 'mark' }, at);
   } else if (s.type !== 'label') {
     const d = smoothPath(s.pts, closed);
     if (s.type === 'area') svgEl('path', { d, class: 'wash' }, g);
@@ -57,12 +67,14 @@ function drawShape(s, parent, labels) {
       svgEl('path', { d: 'M8 0L-7 7-3 0-7-7z', class: 'head', transform: `rotate(${turn})` }, at);
     }
   }
-  if (s.label && s.name) {
-    const t = svgEl('g', { class: `c-${s.color}`, 'data-at': s.label.join(',') }, labels);
-    const text = svgEl('text', { class: 'label' + status }, t);
+  if ((s.label || s.side) && s.name) {
+    // `label` is a spot on the map; `side` keeps the name right by its pin.
+    const t = svgEl('g', { class: `c-${s.color}`, 'data-at': (s.label || s.pts[0]).join(',') }, labels);
+    const [x, y, anchor] = { right: [16, s.rune ? -1 : 5, 'start'], left: [-16, s.rune ? -1 : 5, 'end'], top: [0, -17, 'middle'], bottom: [0, 27, 'middle'] }[s.side] || [0, 0, 'middle'];
+    const text = svgEl('text', { class: 'label' + status, x, y, style: `text-anchor:${anchor}` }, t);
     svgEl('tspan', { class: 'name' }, text).textContent = s.name;
-    if (s.rune) svgEl('tspan', { class: 'rune', x: 0, dy: 16 }, text).textContent = `runa ${s.rune}`;
-    if (MARKS[s.status]) {
+    if (s.rune) svgEl('tspan', { class: 'rune', x, dy: 16 }, text).textContent = `runa ${s.rune}`;
+    if (MARKS[s.status] && !s.icon) {
       const half = (text.firstChild.getComputedTextLength() || s.name.length * 9) / 2 + 13;
       svgEl('g', { transform: `translate(${-half} -5)`, class: s.status === 'hotovo' ? 'c-zelen' : 'c-rudka' }, t)
         .append(svgEl('path', { d: MARKS[s.status], class: 'mark' }));

@@ -47,9 +47,24 @@ button{cursor:pointer;background:none;border:0}
 #overlay{overflow:visible}
 #laid{position:absolute;inset:0;pointer-events:none}
 #laid img{position:absolute;display:block}
-.cross,.cross-halo{fill:none;stroke-linecap:round;stroke:#5c0a30;stroke-width:3}
-.cross-halo{stroke:#fbf3dc;stroke-width:7}
-.at-mark:hover .cross,.at-mark:focus-visible .cross{stroke:#f0b94b}
+/* names drawn for a map laid over this one */
+.printed{font:500 14px Alegreya,serif;fill:#1d150e;stroke:#fbf3dc;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:auto;pointer-events:none}
+.name-city .printed{font-size:19px;font-weight:700}
+.name-mountains .printed,.name-forest .printed,.name-land .printed{font-size:18px;font-weight:700;fill:#54402a;dominant-baseline:central}
+.name-forest .printed{fill:#1e5133}
+.name-land .printed{font-size:15px;fill:#6b5836}
+.name-water .printed,.name-road .printed{font-size:13px;font-style:italic;fill:#34589c;dominant-baseline:central}
+.name-road .printed{fill:#8d1c16}
+.symbol .under{fill:none;stroke:#fbf3dc;stroke-width:5;stroke-linejoin:round}
+.symbol .over{fill:#1d150e;stroke:#1d150e;stroke-width:1}
+.name-town .over,.name-peak .over{fill:#fbf3dc;stroke-width:2}
+.name-city .over{fill:#1d150e;fill-rule:evenodd}
+.name-site .over{stroke-width:2.6}
+.disc{fill:var(--c);stroke:#fbf3dc;stroke-width:2}
+.glyph{fill:#fbf3dc;fill-rule:evenodd}
+.is-done .disc{fill:var(--zelen)}
+.is-lost .disc{fill:#7c6f63}
+.hit:hover .disc,.hit:focus-visible .disc,.hit.on .disc{stroke:#f0b94b;stroke-width:4}
 #travel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #overlay *{vector-effect:none}
 .c-rudka{--c:var(--rudka)} .c-modr{--c:var(--modr)} .c-zlato{--c:var(--zlato)} .c-zelen{--c:var(--zelen)} .c-inkoust{--c:var(--inkoust)}

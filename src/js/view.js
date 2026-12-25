@@ -35,6 +35,7 @@ function applyView() {
   view.k = Math.pow(clampNum(view.scale / fitScale(), 1, 8), 0.3) * clampNum(W / 1100, 0.72, 1) / view.scale;
   $('overlay').style.setProperty('--k', view.k);
   document.querySelectorAll('#overlay [data-at]').forEach(placeAt);
+  fitNames();
 }
 
 function placeAt(el) {

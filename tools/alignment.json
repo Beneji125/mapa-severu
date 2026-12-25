@@ -1,7 +1,6 @@
 [
   {
     "map": "okoli-fendelinu", "on": "sever", "crop": [80, 130, 2160, 3010],
-    "marks": [],
     "towns": [
       ["Letohrad", 507, 1516, 655, 585],
       ["Fendelin", 1279, 2395, 784, 748],
@@ -22,7 +21,6 @@
   },
   {
     "map": "dessarinske-udoli", "on": "sever", "crop": [50, 48, 1132, 1455],
-    "marks": [],
     "towns": [
       ["Trojkanec", 418, 238, 977, 628],
       ["Jartar", 697, 230, 1070, 643],
@@ -38,8 +36,7 @@
     "land": []
   },
   {
-    "map": "stribrne-pomezi", "on": "sever", "loose": 0.006, "crop": [28, 30, 1484, 1050],
-    "marks": ["kamenisko", "prakamen", "beorunova-studna"],
+    "map": "stribrne-pomezi", "on": "sever", "loose": 0.006, "names": true, "crop": [28, 30, 1412, 1050], "hole": [1250, 822],
     "towns": [
       ["Stříbroluní", 563, 743, 1395, 430],
       ["Veleháj", 591, 907, 1409, 484],
@@ -68,7 +65,6 @@
   },
   {
     "map": "harshnag", "on": "sever", "crop": [70, 125, 1372, 965], "ink": true,
-    "marks": ["havrani-skala", "morgurova-mohyla", "les-tvari", "pazourek", "strom-praotce", "kamenisko", "prakamen", "beorunova-studna", "velecervova-jeskyne", "oko-vseotce", "bilozar"],
     "towns": [
       ["Letohrad", 201, 720, 655, 585],
       ["Trojkanec", 598, 793, 977, 628],
