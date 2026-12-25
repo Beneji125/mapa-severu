@@ -24,7 +24,7 @@ function drawJourney() {
   const way = $('g-way'); // the line runs under the names, the badges lie over them
   way.replaceChildren(); $('g-journey').replaceChildren();
   $('layer-journey').hidden = !journeyHere();
-  if (!journeyHere()) return;
+  if (!journeyHere() || !layers.cesta) return; // nothing to draw until it's asked for
   JOURNEY.forEach((part, i) => {
     const g = svgEl('g', { class: `part-${i + 1}`, 'data-part': i + 1 }, way), legs = legsOf(i + 1).map(leg => smoothPath(leg));
     const d = legs.join('');
@@ -78,7 +78,7 @@ function drawArrows(d, parent) {
 }
 
 function markPart() {
-  if (!journeyHere()) return;
+  if (!journeyHere() || !layers.cesta) return;
   drawBadges();
   fitNames();
   document.querySelectorAll('#overlay [data-part]').forEach(e => e.classList.toggle('faded', journeyPart > 0 && +e.dataset.part !== journeyPart));

@@ -177,15 +177,24 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), JOURN
     },
     async 'travelling between maps ends cleanly, or when interrupted'() {
       const page = await open('#/sever');
-      const sheet = state => page.waitForSelector('#travel', { state });
+      // The sheet is up for a second. On a busy machine a look now and then can
+      // miss that, so the page itself keeps count of how often it came up.
+      await page.evaluate(() => {
+        window.trips = 0;
+        const sheet = document.getElementById('travel');
+        new MutationObserver(() => { if (!sheet.hidden) window.trips++; }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+      });
+      let trips = 0;
+      const came = async () => { trips = await page.waitForFunction(n => window.trips > n && window.trips, trips).then(h => h.jsonValue()); };
+      const gone = () => page.waitForSelector('#travel', { state: 'hidden' });
       for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'mirabar', 'sever', 'mornbrynuv-stit', 'harshnag', 'sever']) {
         await page.evaluate(id => { location.hash = `#/${id}`; }, id);
-        await sheet('visible');
-        await sheet('hidden');
+        await came();
+        await gone();
         await says(page, '#crumbs b', MAPS.find(m => m.id === id).name);
       }
       await page.evaluate(() => { location.hash = '#/fendelin'; });
-      await sheet('visible');
+      await came();
       await page.mouse.move(640, 400); await page.mouse.down(); await page.mouse.up();
       assert(await page.isHidden('#travel'));
     },

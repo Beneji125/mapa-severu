@@ -74,8 +74,10 @@ function applyLayers() {
 }
 
 function setLayer(name, on) {
+  const changed = layers[name] !== on;
   layers[name] = on;
   store.set('vrstvy', JSON.stringify(layers));
+  if (name === 'cesta' && changed) { drawJourney(); document.querySelectorAll('#g-way [data-at]').forEach(placeAt); }
   applyLayers();
   fitNames();
 }
