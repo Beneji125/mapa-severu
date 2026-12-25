@@ -43,7 +43,8 @@ Fendelin building's name beside its dot instead of under it.
 In **Kreslit**, draw and press **Zkopírovat náčrty**. The copied rows have the
 same form as `annotations.json`. To publish one, add its place to
 `places.json`, then the row with `place` and a `label` position.
-A pin may have an `icon`: `mound`, `eye`, `tower` or `tree`.
+A pin may have an `icon`: `mound`, `eye`, `tower`, `tree`,
+`flame`, `tomb` or `house`.
 
 ## Laying one map over another
 
