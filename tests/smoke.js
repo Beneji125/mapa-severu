@@ -69,6 +69,16 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
       await page.click('#crumbs a >> nth=0');
       await says(page, '#crumbs b', 'Sever');
     },
+    async 'Letohrad opens first, Letopád is picked from it'() {
+      const page = await open('#/okoli-fendelinu');
+      await page.click('[data-place=letohrad]');
+      await page.click('#panel .btn');
+      await says(page, '#crumbs b', 'Letohrad');
+      await page.click('#dock a:has-text("Letopád")');
+      await says(page, '#crumbs b', 'Letopád');
+      await page.click('#crumbs a:has-text("Letohrad")');
+      await says(page, '#crumbs b', 'Letohrad');
+    },
     async 'dragging moves the map without opening anything; wheel zooms'() {
       const page = await open('#/sever');
       const transform = () => page.$eval('#zoom', z => z.style.transform);

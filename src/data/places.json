@@ -10,7 +10,7 @@
   {"id": "velecervova-jeskyne", "name": "Velečervova jeskyně", "kind": "Mohyla předků", "on": {"sever": [1088, 153], "harshnag": [726, 239]}, "status": "hledame"},
   {"id": "oko-vseotce", "name": "Oko Všeotce", "kind": "Orákulum", "on": {"sever": [1277, 115], "harshnag": [980, 185]}, "status": "hledame"},
   {"id": "bilozar", "name": "Bílozar", "kind": "Neznámé místo", "on": {"sever": [1056, 391], "harshnag": [694, 506]}},
-  {"id": "letohrad", "name": "Letohrad", "kind": "Město", "on": {"sever": [655, 585], "okoli-fendelinu": [507, 1516], "harshnag": [201, 720]}, "opens": "letopad"},
+  {"id": "letohrad", "name": "Letohrad", "kind": "Město", "on": {"sever": [655, 585], "okoli-fendelinu": [507, 1516], "harshnag": [201, 720]}, "opens": "letohrad"},
   {"id": "fendelin", "name": "Fendelin", "kind": "Městečko", "on": {"sever": [784, 748], "okoli-fendelinu": [1279, 2395]}, "opens": "fendelin"},
   {"id": "trojkanec", "name": "Trojkanec", "kind": "Městečko", "on": {"sever": [977, 628], "dessarinske-udoli": [418, 238], "harshnag": [598, 793]}, "opens": "trojkanec"},
   {"id": "jartar", "name": "Jartar", "kind": "Město", "on": {"sever": [1070, 643], "dessarinske-udoli": [697, 230], "harshnag": [703, 782]}, "opens": "jartar"},
