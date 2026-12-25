@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, ...p);
 const read = f => fs.readFileSync(at('src', f), 'utf8');
-const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'draw', 'main'];
+const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'runes', 'draw', 'main'];
 const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', NAMES: 'names', RUNES: 'runes', STORY: 'story', OVERLAYS: 'overlays' };
 const data = Object.fromEntries(Object.entries(DATA).map(([k, f]) => [k, JSON.parse(read(`data/${f}.json`))]));
 
@@ -27,8 +27,13 @@ for (const p of data.PLACES) {
   if (!Object.keys(p.on).length) bad(`místo "${p.id}" není na žádné mapě`);
   for (const [m, xy] of Object.entries(p.on)) inside(m, xy, `místo "${p.id}"`);
   if (p.opens && !maps.has(p.opens)) bad(`místo "${p.id}" otevírá neznámou mapu "${p.opens}"`);
-  if (p.rune && !data.RUNES.includes(p.rune)) bad(`místo "${p.id}": neznámá runa "${p.rune}"`);
   if (p.status && !['hotovo', 'ztraceno', 'hledame'].includes(p.status)) bad(`místo "${p.id}": neznámý stav "${p.status}"`);
+}
+for (const r of data.RUNES) {
+  if (r.place && !places.has(r.place)) bad(`runa ${r.name}: neznámé místo "${r.place}"`);
+  if (r.status && !['mame', 'jinde', 'zustala'].includes(r.status)) bad(`runa ${r.name}: neznámý stav "${r.status}"`);
+  if (!read('js/runes.js').includes(`\n  ${r.name}: 'M`)) bad(`runa ${r.name}: chybí obrázek v RUNE_ICONS`);
+  if (!r.place !== !r.status) bad(`runa ${r.name}: místo a stav patří k sobě`);
 }
 data.ANNOTATIONS.forEach((a, i) => {
   const what = `poznámka ${i + 1} (${a.place || a.name})`;

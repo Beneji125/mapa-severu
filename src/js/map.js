@@ -38,7 +38,7 @@ function drawMap() {
   const size = a => { const xs = ptsOf(a).map(p => p[0]), ys = ptsOf(a).map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
   for (const a of ANNOTATIONS.filter(a => a.map === here).sort((a, b) => size(b) - size(a))) {
     const p = placeById[a.place];
-    const g = drawShape({ ...a, pts: ptsOf(a), icon: a.icon || { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $('g-areas'), $('g-labels'));
+    const g = drawShape({ ...a, pts: ptsOf(a), icon: a.icon || { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p && runeAt(p.id)?.name }, $('g-areas'), $('g-labels'));
     noted.add(p.id);
     g.dataset.place = p.id;
     clickable(g, p.name, () => go(currentMapId, p.id));
@@ -80,6 +80,7 @@ function setLayer(name, on) {
 
 function highlightPlace(id) {
   document.querySelectorAll('.hit.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('[data-row]').forEach(a => a.dataset.row === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (id) document.querySelectorAll(`[data-place="${id}"]`).forEach(e => e.classList.add('on'));
 }
 

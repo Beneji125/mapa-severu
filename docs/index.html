@@ -31,7 +31,7 @@
   --pine:#16211f; --pine-2:#22312e; --line:#3d504b; --frost:#dfe8e2;
   --vellum:#ecdfbf; --vellum-2:#dfcfa8; --ink:#2a2018; --ink-2:#5e4d3a;
   --rudka:#b3261e; --modr:#1f6f94; --zlato:#a9690c; --zelen:#2f7a34; --inkoust:#2a2018;
-  --bar:52px; --panel-w:390px;
+  --bar:52px; --panel-w:390px; --runebar-w:270px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -131,6 +131,35 @@ button{cursor:pointer;background:none;border:0}
 body.panel-open #zoomer{right:calc(var(--panel-w) + 14px)}
 body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 
+/* ── runes: the bar on the left ── */
+#runebar{position:fixed;top:var(--bar);left:0;bottom:0;width:var(--runebar-w);z-index:16;background:var(--pine);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px}
+@media (min-width:1101px){body.runes-open #stage{left:var(--runebar-w)}}
+#runebar-close{position:sticky;top:0;float:right;width:36px;height:36px;margin:-4px -8px 0 0;border-radius:4px;background:var(--pine)}
+#runebar-close:hover{background:var(--pine-2)}
+#runebar h2{font:800 25px/1.2 'Alegreya SC',serif}
+#runebar h3{font:800 17px/1.2 'Alegreya SC',serif;color:var(--vellum);margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+#runebar ul{list-style:none}
+#runebar a{display:flex;align-items:center;gap:12px;color:var(--frost);text-decoration:none;line-height:1.25;border-radius:5px}
+#runebar a:hover{background:var(--pine-2)}
+#runebar a[aria-current]{background:var(--pine-2);box-shadow:inset 3px 0 #f0b94b}
+.tally{color:#a9bbb3}
+.tally b{color:var(--frost)}
+.stone{flex:none;box-sizing:border-box;width:46px;height:46px;padding:9px;border-radius:14px 11px 15px 10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.found-runes{margin-top:10px}
+.found-runes a{padding:7px 8px;margin:0 -8px}
+.found-runes a>span>*{display:block}
+.found-runes b{font:800 19px/1.15 'Alegreya SC',serif}
+.found-runes span span{font-size:16px}
+.found-runes small{font-size:15px;color:#f0b94b}
+.found-runes .stone{background:var(--vellum);color:var(--ink)}
+.found-runes .mame small{color:#8fd08f}
+.found-runes .mame .stone{background:#25642a;color:#fff6e0}
+.missing-runes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 4px;padding-top:4px;color:#a9bbb3}
+.missing-runes li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;line-height:1.2}
+.missing-runes .stone{border:1.5px dashed #6d837b;padding:8px}
+.marker{flex:none;width:24px;height:24px}
+.mounds a{gap:10px;padding:4px 8px;margin:0 -8px;font-size:17px}
+
 /* ── panel: a sheet of vellum ── */
 #panel{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--panel-w);z-index:15;background:var(--vellum);color:var(--ink);overflow-y:auto;padding:26px 26px 40px;outline:none;box-shadow:-6px 0 24px rgba(0,0,0,.35)}
 #panel-close{position:sticky;top:0;float:right;width:40px;height:40px;margin:-10px -12px 0 0;border-radius:4px;background:var(--vellum)}
@@ -157,9 +186,6 @@ body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chips a{border:1px solid #a8925e;border-radius:4px;padding:1px 10px;text-decoration:none}
 .chips a:hover{background:var(--vellum-2)}
-.runes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.runes span{display:grid;place-items:center;height:62px;border:1.5px dashed #a8925e;border-radius:4px;color:var(--ink-2);font-family:'Alegreya SC',serif}
-.runes .got{border:0;background:#25642a;color:#fff6e0;font-weight:800}
 .session{padding:4px 0 22px;scroll-margin-top:10px}
 .session+.session{border-top:1px solid #cdba8d;padding-top:20px}
 .session h2{margin:0 0 2px;font-size:23px}
@@ -184,6 +210,11 @@ dialog label{display:block;margin:12px 0;color:var(--ink-2)}
 dialog button{padding:7px 14px;border-radius:4px}
 
 @media (max-width:760px){
+  #runebar{top:auto;width:auto;right:0;height:65dvh;border-radius:12px 12px 0 0;border:0;border-top:1px solid var(--line);padding:18px 20px 30px}
+  .missing-runes{grid-template-columns:repeat(6,1fr)}
+  .missing-runes li{font-size:14px}
+  .mounds{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .mounds a{min-height:40px}
   :root{--bar:92px}
   #bar{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 10px}
   #tools{justify-content:space-between}
@@ -205,7 +236,7 @@ dialog button{padding:7px 14px;border-radius:4px}
   <div id="tools">
     <button data-action="atlas" aria-expanded="false" aria-controls="panel">Mapy</button>
     <button data-action="story" aria-expanded="false" aria-controls="panel">Příběh</button>
-    <button data-action="runes" aria-expanded="false" aria-controls="panel">Runy</button>
+    <button data-action="runes" aria-expanded="false" aria-controls="runebar">Runy</button>
     <button data-action="search" aria-expanded="false" aria-controls="panel">Hledat</button>
     <button data-action="draw" aria-pressed="false">Kreslit</button>
   </div>
@@ -250,6 +281,11 @@ dialog button{padding:7px 14px;border-radius:4px}
   </section>
 </main>
 
+<aside id="runebar" aria-label="Runy obrů" hidden>
+  <button id="runebar-close" data-action="runes" aria-label="Zavřít runy">✕</button>
+  <div id="runebar-body"></div>
+</aside>
+
 <aside id="panel" aria-label="Podrobnosti" tabindex="-1" hidden>
   <button id="panel-close" data-action="close" aria-label="Zavřít">✕</button>
   <div id="panel-body"></div>
@@ -265,10 +301,10 @@ dialog button{padding:7px 14px;border-radius:4px}
 </dialog>
 <script>
 const MAPS = [{"id":"sever","name":"Sever","group":"Kraje","w":2198,"h":1450,"text":"Celý Sever od Moře plujících ledů po Anauroch."},{"id":"okoli-fendelinu","name":"Okolí Fendelinu","group":"Kraje","parent":"sever","frame":[570,304,944,883],"w":2241,"h":3125,"text":"Pobřeží mezi Letohradem a Leilonem, Zelený les a Mečové hory."},{"id":"dessarinske-udoli","name":"Dessarinské údolí","group":"Kraje","parent":"sever","frame":[838,555,1232,1015],"w":1182,"h":1504,"text":"Od Trojkance a Jartaru po Amphail."},{"id":"stribrne-pomezi","name":"Stříbrné pomezí","group":"Kraje","parent":"sever","frame":[1083,169,1922,548],"w":1512,"h":1080,"text":"Stříbroluní, Sundabar a Měsíční les."},{"id":"vysoky-hvozd","name":"Vysoký hvozd","group":"Kraje","parent":"sever","frame":[1147,443,1756,1053],"view":"sever","text":"Výřez z mapy Severu."},{"id":"harshnag","name":"Harshnagova mapa","group":"Kraje","parent":"sever","frame":[492,0,1623,870],"w":1402,"h":1049,"text":"Mapa mohyl psaná runami. Překlad: Valotus."},{"id":"fendelin","name":"Fendelin","group":"Města","parent":"okoli-fendelinu","w":2656,"h":1906},{"id":"letopad","name":"Letohrad","group":"Města","parent":"okoli-fendelinu","w":1440,"h":1015,"text":"Na mapě nadepsán jako Letopád."},{"id":"trojkanec","name":"Trojkanec","group":"Města","parent":"dessarinske-udoli","w":1634,"h":2192},{"id":"jartar","name":"Jartar","group":"Města","parent":"dessarinske-udoli","w":3300,"h":2549,"text":"Brána Severu."},{"id":"dlouhe-sedlo","name":"Dlouhé sedlo","group":"Města","parent":"sever","w":1920,"h":1357},{"id":"luskan","name":"Luskan","group":"Města","parent":"sever","w":1227,"h":1000},{"id":"mirabar","name":"Mirabar","group":"Města","parent":"sever","w":3000,"h":2236},{"id":"mornbrynuv-stit","name":"Mornbrynův štít","group":"Města","parent":"sever","w":3000,"h":2690}];
-const PLACES = [{"id":"havrani-skala","name":"Havraní skála","kind":"Mohyla předků","on":{"sever":[663,223],"harshnag":[198,282]},"status":"hotovo","rune":"Oheň","text":"První mohyla, kterou jsme našli. Získali jsme tu prsten s runou ohně."},{"id":"morgurova-mohyla","name":"Morghurova mohyla","kind":"Mohyla předků","on":{"sever":[785,380],"okoli-fendelinu":[1286,283],"harshnag":[367,480]},"status":"ztraceno","text":"Předběhli nás."},{"id":"les-tvari","name":"Les Tváří","kind":"Mohyla předků","on":{"sever":[768,550],"okoli-fendelinu":[1153,1332],"harshnag":[343,681]},"status":"hotovo","rune":"Smrt","text":"Mohyla v Zeleném lese. Máme z ní runu smrti."},{"id":"pazourek","name":"Pazourek","kind":"Mohyla předků","on":{"sever":[1171,764],"dessarinske-udoli":[1027,618],"harshnag":[853,948]},"status":"hotovo","rune":"Hora","text":"Na západním okraji Vysokého hvozdu, za Jundarovým průsmykem. Artefakt s runou hory tu zůstal, je příliš velký na odnesení."},{"id":"strom-praotce","name":"Strom Praotce","kind":"Mohyla předků","on":{"sever":[1444,622],"harshnag":[1170,767]},"status":"hledame","text":"V severní části Vysokého hvozdu."},{"id":"kamenisko","name":"Kamenisko","kind":"Mohyla předků","on":{"sever":[1603,493],"stribrne-pomezi":[1017,874],"harshnag":[1294,625]},"status":"hledame","text":"Jižně od řeky Rauvin, na kraji hvozdu."},{"id":"prakamen","name":"Prakámen","kind":"Mohyla předků","on":{"sever":[1412,311],"stribrne-pomezi":[628,470],"harshnag":[1168,340]},"status":"hledame","text":"V jižní části Měsíčního lesa."},{"id":"beorunova-studna","name":"Beorunova studna","kind":"Mohyla předků","on":{"sever":[1480,209],"stribrne-pomezi":[799,265],"harshnag":[1254,248]},"status":"hledame","text":"V Měsíčním lese, u stezky z Měsíčních zemí do Chladného údolí."},{"id":"velecervova-jeskyne","name":"Velečervova jeskyně","kind":"Mohyla předků","on":{"sever":[1088,153],"harshnag":[726,239]},"status":"hledame","text":"V Páteři světa, severně od Stínového lesa."},{"id":"oko-vseotce","name":"Oko Všeotce","kind":"Orákulum","on":{"sever":[1277,115],"harshnag":[980,185]},"status":"hledame","text":"Orákulum obrů v Páteři světa."},{"id":"bilozar","name":"Bílozar","kind":"Neznámé místo","on":{"sever":[1056,391],"harshnag":[694,506]},"text":"Na Harshnagově mapě mezi Dlouhým sedlem a Stínovým lesem. Není mezi mohylami v našem seznamu."},{"id":"letohrad","name":"Letohrad","kind":"Město","on":{"sever":[655,585],"okoli-fendelinu":[507,1516],"harshnag":[201,720]},"opens":"letopad"},{"id":"fendelin","name":"Fendelin","kind":"Městečko","on":{"sever":[784,748],"okoli-fendelinu":[1279,2395]},"opens":"fendelin","text":"Hornické městečko pod Mečovými horami."},{"id":"trojkanec","name":"Trojkanec","kind":"Městečko","on":{"sever":[977,628],"dessarinske-udoli":[418,238],"harshnag":[598,793]},"opens":"trojkanec"},{"id":"jartar","name":"Jartar","kind":"Město","on":{"sever":[1070,643],"dessarinske-udoli":[697,230],"harshnag":[703,782]},"opens":"jartar","text":"Brána Severu na řece Dessarin."},{"id":"dlouhe-sedlo","name":"Dlouhé sedlo","kind":"Městečko","on":{"sever":[912,490],"harshnag":[528,590]},"opens":"dlouhe-sedlo","text":"Domov rodu Harpelů."},{"id":"luskan","name":"Luskan","kind":"Město","on":{"sever":[605,371],"harshnag":[140,476]},"opens":"luskan"},{"id":"mirabar","name":"Mirabar","kind":"Město","on":{"sever":[827,268],"harshnag":[416,341]},"opens":"mirabar"},{"id":"mornbrynuv-stit","name":"Mornbrynův štít","kind":"Městečko","on":{"sever":[1073,519]},"opens":"mornbrynuv-stit"},{"id":"stribroluni","name":"Stříbroluní","kind":"Město","on":{"sever":[1395,430],"stribrne-pomezi":[563,743],"harshnag":[1123,529]}},{"id":"velehaj","name":"Veleháj","kind":"Město","on":{"sever":[1409,484],"stribrne-pomezi":[591,907],"harshnag":[1139,601]},"text":"Na mapě Severu psán jako Velkoháj."},{"id":"hlubina","name":"Hlubina","kind":"Město","on":{"sever":[909,1087]}},{"id":"gauntlgrym","name":"Gauntlgrym","kind":"Pevnost","on":{"sever":[714,476],"okoli-fendelinu":[846,830]}},{"id":"vytrvaly-pristav","name":"Vytrvalý přístav","kind":"Městečko","on":{"sever":[626,518],"okoli-fendelinu":[300,1073]}},{"id":"hromostrom","name":"Hromostrom","kind":"Ruiny","on":{"okoli-fendelinu":[928,1466]}},{"id":"zajeci","name":"Zaječí","kind":"Ruiny","on":{"okoli-fendelinu":[1856,1658],"dessarinske-udoli":[113,157]},"text":"Sídlo Letice."},{"id":"starovyri-studna","name":"Starovýří studna","kind":"Ruiny","on":{"okoli-fendelinu":[2047,1902]}},{"id":"druid-cervenka","name":"Druid Červenka","kind":"Osoba","on":{"sever":[803,577],"okoli-fendelinu":[1427,1500]},"text":"Druid Zeleného lesa."},{"id":"vez-moog","name":"Věž Moog","kind":"Místo","on":{"sever":[992,696],"dessarinske-udoli":[434,436]}},{"id":"tabor-mrazu","name":"Tábor Mrazu","kind":"Tábor","on":{"sever":[1043,270]},"text":"Tábor goblinoidní skupiny Mráz uprostřed Stínového lesa."},{"id":"vez-mrazu","name":"Věž Mrazu","kind":"Věž","on":{"sever":[1145,274],"stribrne-pomezi":[55,415]},"text":"Hlavní věž goblinoidní skupiny Mráz ve východní části Stínového lesa."},{"id":"hrobka-obru","name":"Hrobka obrů","kind":"Hrobka","on":{"sever":[1022,196]},"text":"Na východním konci Údolí Khedrun. Asi to byla hrobka obrů, ale nejsme si jistí."},{"id":"usedlost-pulciku","name":"Usedlost půlčíků","kind":"Usedlost","on":{"sever":[1007,505]},"text":"V Surbrinských kopcích. Pokud si dobře pamatujeme, žili tu půlčíci."},{"id":"fe-svatyne","name":"Svatyně štěstí","kind":"Fendelin","on":{"fendelin":[1036,761]},"side":"left"},{"id":"fe-kovarna","name":"Kovárna","kind":"Fendelin","on":{"fendelin":[1154,586]},"side":"left"},{"id":"fe-zbozi","name":"Barthenovo zboží","kind":"Fendelin","on":{"fendelin":[1382,574]},"side":"right"},{"id":"fe-hostinec","name":"Hostinec Kamenný kopec","kind":"Fendelin","on":{"fendelin":[1206,749]},"side":"right"},{"id":"fe-spici-obr","name":"Spící obr","kind":"Fendelin","on":{"fendelin":[1631,794]}},{"id":"fe-lvi-stit","name":"Lví štít","kind":"Fendelin","on":{"fendelin":[925,990]},"side":"left"},{"id":"fe-radnice","name":"Radnice","kind":"Fendelin","on":{"fendelin":[1154,966]},"side":"right"},{"id":"fe-burza","name":"Hornická burza","kind":"Fendelin","on":{"fendelin":[881,1247]},"side":"left"},{"id":"ja-1","name":"Jartarský důl","kind":"Jartar","on":{"jartar":[1824,768]},"num":1},{"id":"ja-2","name":"Síň Vodobarona","kind":"Jartar","on":{"jartar":[2096,1198]},"num":2},{"id":"ja-3","name":"Šťastná síň nečekané náhody","kind":"Jartar","on":{"jartar":[2097,1487]},"num":3},{"id":"ja-4","name":"Hasklarovi zbraně a zbroje","kind":"Jartar","on":{"jartar":[2599,1115]},"num":4},{"id":"ja-5","name":"Obchodní společnost Lví štít","kind":"Jartar","on":{"jartar":[1496,1035]},"num":5},{"id":"ja-6","name":"Jednou nohou v člunu","kind":"Jartar","on":{"jartar":[2620,1318]},"num":6},{"id":"ja-7","name":"Hod mincí","kind":"Jartar","on":{"jartar":[1753,1003]},"num":7,"text":"Hostinec v Jartaru."},{"id":"ja-8","name":"Velká dáma","kind":"Jartar","on":{"jartar":[1443,1176]},"num":8,"text":"Loď a zároveň kasino."},{"id":"ja-9","name":"Stará villa","kind":"Jartar","on":{"jartar":[2425,1383]},"num":9},{"id":"ja-10","name":"Štítová věž","kind":"Jartar","on":{"jartar":[938,1381]},"num":10},{"id":"ja-11","name":"Ohnichtíčovi látky a krejčířství","kind":"Jartar","on":{"jartar":[1925,1658]},"num":11},{"id":"ja-12","name":"Esklindarovi mapy, knihy a fólia","kind":"Jartar","on":{"jartar":[1638,990]},"num":12},{"id":"ja-13","name":"Halašina studna a dobrá vína","kind":"Jartar","on":{"jartar":[1961,904]},"num":13},{"id":"ja-14","name":"Mžik a polibek","kind":"Jartar","on":{"jartar":[2756,1656]},"num":14},{"id":"ja-15","name":"Rybí trh","kind":"Jartar","on":{"jartar":[1751,1556]},"num":15},{"id":"ja-16","name":"Panství Rossoliů","kind":"Jartar","on":{"jartar":[2387,955]},"num":16}];
+const PLACES = [{"id":"havrani-skala","name":"Havraní skála","kind":"Mohyla předků","on":{"sever":[663,223],"harshnag":[198,282]},"status":"hotovo"},{"id":"morgurova-mohyla","name":"Morghurova mohyla","kind":"Mohyla předků","on":{"sever":[785,380],"okoli-fendelinu":[1286,283],"harshnag":[367,480]},"status":"ztraceno"},{"id":"les-tvari","name":"Les Tváří","kind":"Mohyla předků","on":{"sever":[768,550],"okoli-fendelinu":[1153,1332],"harshnag":[343,681]},"status":"hotovo","text":"Mohyla kmene Šedého vlka. Když jsme se k ní probojovali, byla už prázdná. Urnu s runou smrti jsme získali až v Letohradu."},{"id":"pazourek","name":"Pazourek","kind":"Mohyla předků","on":{"sever":[1171,764],"dessarinske-udoli":[1027,618],"harshnag":[853,948]},"status":"hotovo"},{"id":"strom-praotce","name":"Strom Praotce","kind":"Mohyla předků","on":{"sever":[1444,622],"harshnag":[1170,767]},"status":"hledame"},{"id":"kamenisko","name":"Kamenisko","kind":"Mohyla předků","on":{"sever":[1603,493],"stribrne-pomezi":[1017,874],"harshnag":[1294,625]},"status":"hledame"},{"id":"prakamen","name":"Prakámen","kind":"Mohyla předků","on":{"sever":[1412,311],"stribrne-pomezi":[628,470],"harshnag":[1168,340]},"status":"hledame"},{"id":"beorunova-studna","name":"Beorunova studna","kind":"Mohyla předků","on":{"sever":[1480,209],"stribrne-pomezi":[799,265],"harshnag":[1254,248]},"status":"hledame"},{"id":"velecervova-jeskyne","name":"Velečervova jeskyně","kind":"Mohyla předků","on":{"sever":[1088,153],"harshnag":[726,239]},"status":"hledame"},{"id":"oko-vseotce","name":"Oko Všeotce","kind":"Orákulum","on":{"sever":[1277,115],"harshnag":[980,185]},"status":"hledame","text":"Chrám s vševědoucím orákulem. Za obří artefakty nám poradí, jak zastavit Obří dunění."},{"id":"bilozar","name":"Bílozar","kind":"Neznámé místo","on":{"sever":[1056,391],"harshnag":[694,506]}},{"id":"letohrad","name":"Letohrad","kind":"Město","on":{"sever":[655,585],"okoli-fendelinu":[507,1516],"harshnag":[201,720]},"opens":"letopad","text":"Tady naše výprava začala. Později jsme tu zabránili Rudým mágům z Thaye oživit Devatero Rytířů smrti."},{"id":"fendelin","name":"Fendelin","kind":"Městečko","on":{"sever":[784,748],"okoli-fendelinu":[1279,2395]},"opens":"fendelin","text":"Odsud jsme našli doly a Kovárnu kouzel. Při druhé návštěvě nás z vesnice vykázali."},{"id":"trojkanec","name":"Trojkanec","kind":"Městečko","on":{"sever":[977,628],"dessarinske-udoli":[418,238],"harshnag":[598,793]},"opens":"trojkanec","text":"Bránili jsme tu hostinec při útoku orků, zatímco ohniví obři vykopali cosi v centru města."},{"id":"jartar","name":"Jartar","kind":"Město","on":{"sever":[1070,643],"dessarinske-udoli":[697,230],"harshnag":[703,782]},"opens":"jartar","text":"V kanálech pod městem jsme porazili aboletha."},{"id":"dlouhe-sedlo","name":"Dlouhé sedlo","kind":"Městečko","on":{"sever":[912,490],"harshnag":[528,590]},"opens":"dlouhe-sedlo","text":"Domov kouzelnického rodu Harpellů. Pohltila nás tu kniha Sága Lurue."},{"id":"luskan","name":"Luskan","kind":"Město","on":{"sever":[605,371],"harshnag":[140,476]},"opens":"luskan","text":"Porazili jsme tu Mirabarského řezníka."},{"id":"mirabar","name":"Mirabar","kind":"Město","on":{"sever":[827,268],"harshnag":[416,341]},"opens":"mirabar","text":"Odsud jsme se vydali zjistit, kdo se usídlil ve Stínovém lese."},{"id":"mornbrynuv-stit","name":"Mornbrynův štít","kind":"Městečko","on":{"sever":[1073,519]},"opens":"mornbrynuv-stit","text":"V hrobce pod vesnicí jsme zničili houbovitou kolonii Derdaul. Durin tu našel sekeru Trolozhoubu."},{"id":"stribroluni","name":"Stříbroluní","kind":"Město","on":{"sever":[1395,430],"stribrne-pomezi":[563,743],"harshnag":[1123,529]}},{"id":"velehaj","name":"Veleháj","kind":"Město","on":{"sever":[1409,484],"stribrne-pomezi":[591,907],"harshnag":[1139,601]}},{"id":"hlubina","name":"Hlubina","kind":"Město","on":{"sever":[909,1087]}},{"id":"gauntlgrym","name":"Gauntlgrym","kind":"Pevnost","on":{"sever":[714,476],"okoli-fendelinu":[846,830]}},{"id":"vytrvaly-pristav","name":"Vytrvalý přístav","kind":"Městečko","on":{"sever":[626,518],"okoli-fendelinu":[300,1073]},"text":"Harshnag nás tu zachránil před ledovými obry."},{"id":"hromostrom","name":"Hromostrom","kind":"Ruiny","on":{"okoli-fendelinu":[928,1466]}},{"id":"zajeci","name":"Zaječí","kind":"Ruiny","on":{"okoli-fendelinu":[1856,1658],"dessarinske-udoli":[113,157]}},{"id":"starovyri-studna","name":"Starovýří studna","kind":"Ruiny","on":{"okoli-fendelinu":[2047,1902]}},{"id":"druid-cervenka","name":"Druid Červenka","kind":"Osoba","on":{"sever":[803,577],"okoli-fendelinu":[1427,1500]}},{"id":"vez-moog","name":"Věž Moog","kind":"Místo","on":{"sever":[992,696],"dessarinske-udoli":[434,436]},"text":"Ruiny věže, kde jsme potkali obryni Moog. Při boji s lovci odtud zmizely Kay a Sigyn."},{"id":"tabor-mrazu","name":"Tábor Mrazu","kind":"Tábor","on":{"sever":[1043,270]},"text":"Mráz je žoldácká kumpanie orků, goblinů a dalších nelidí."},{"id":"vez-mrazu","name":"Věž Mrazu","kind":"Věž","on":{"sever":[1145,274],"stribrne-pomezi":[55,415]}},{"id":"hrobka-obru","name":"Hrobka obrů","kind":"Hrobka","on":{"sever":[1022,196]},"text":"Obří pohřebiště, které rabovali uthgardti z kmene Hromovníka."},{"id":"usedlost-pulciku","name":"Usedlost půlčíků","kind":"Usedlost","on":{"sever":[1007,505]},"text":"Pomohli jsme tu rodině půlčíků Dřevotepů, když je přepadli orci."},{"id":"fe-svatyne","name":"Svatyně štěstí","kind":"Fendelin","on":{"fendelin":[1036,761]},"side":"left"},{"id":"fe-kovarna","name":"Kovárna","kind":"Fendelin","on":{"fendelin":[1154,586]},"side":"left"},{"id":"fe-zbozi","name":"Barthenovo zboží","kind":"Fendelin","on":{"fendelin":[1382,574]},"side":"right"},{"id":"fe-hostinec","name":"Hostinec Kamenný kopec","kind":"Fendelin","on":{"fendelin":[1206,749]},"side":"right"},{"id":"fe-spici-obr","name":"Spící obr","kind":"Fendelin","on":{"fendelin":[1631,794]}},{"id":"fe-lvi-stit","name":"Lví štít","kind":"Fendelin","on":{"fendelin":[925,990]},"side":"left"},{"id":"fe-radnice","name":"Radnice","kind":"Fendelin","on":{"fendelin":[1154,966]},"side":"right"},{"id":"fe-burza","name":"Hornická burza","kind":"Fendelin","on":{"fendelin":[881,1247]},"side":"left"},{"id":"ja-1","name":"Jartarský důl","kind":"Jartar","on":{"jartar":[1824,768]},"num":1},{"id":"ja-2","name":"Síň Vodobarona","kind":"Jartar","on":{"jartar":[2096,1198]},"num":2},{"id":"ja-3","name":"Šťastná síň nečekané náhody","kind":"Jartar","on":{"jartar":[2097,1487]},"num":3},{"id":"ja-4","name":"Hasklarovi zbraně a zbroje","kind":"Jartar","on":{"jartar":[2599,1115]},"num":4},{"id":"ja-5","name":"Obchodní společnost Lví štít","kind":"Jartar","on":{"jartar":[1496,1035]},"num":5},{"id":"ja-6","name":"Jednou nohou v člunu","kind":"Jartar","on":{"jartar":[2620,1318]},"num":6},{"id":"ja-7","name":"Hod mincí","kind":"Jartar","on":{"jartar":[1753,1003]},"num":7},{"id":"ja-8","name":"Velká dáma","kind":"Jartar","on":{"jartar":[1443,1176]},"num":8,"text":"Loď s kasinem Zlatá Husa, připlouvá z Hlubiny."},{"id":"ja-9","name":"Stará villa","kind":"Jartar","on":{"jartar":[2425,1383]},"num":9},{"id":"ja-10","name":"Štítová věž","kind":"Jartar","on":{"jartar":[938,1381]},"num":10},{"id":"ja-11","name":"Ohnichtíčovi látky a krejčířství","kind":"Jartar","on":{"jartar":[1925,1658]},"num":11},{"id":"ja-12","name":"Esklindarovi mapy, knihy a fólia","kind":"Jartar","on":{"jartar":[1638,990]},"num":12},{"id":"ja-13","name":"Halašina studna a dobrá vína","kind":"Jartar","on":{"jartar":[1961,904]},"num":13},{"id":"ja-14","name":"Mžik a polibek","kind":"Jartar","on":{"jartar":[2756,1656]},"num":14},{"id":"ja-15","name":"Rybí trh","kind":"Jartar","on":{"jartar":[1751,1556]},"num":15},{"id":"ja-16","name":"Panství Rossoliů","kind":"Jartar","on":{"jartar":[2387,955]},"num":16}];
 const ANNOTATIONS = [{"map":"sever","type":"pin","place":"havrani-skala","color":"rudka","side":"bottom"},{"map":"sever","type":"pin","place":"velecervova-jeskyne","color":"rudka","side":"top"},{"map":"sever","type":"pin","place":"beorunova-studna","color":"rudka","side":"right"},{"map":"sever","type":"pin","place":"prakamen","color":"rudka","side":"right"},{"map":"sever","type":"pin","place":"morgurova-mohyla","color":"rudka","side":"bottom"},{"map":"sever","type":"pin","place":"les-tvari","color":"rudka","side":"left"},{"map":"sever","type":"pin","place":"kamenisko","color":"rudka","side":"right"},{"map":"sever","type":"pin","place":"strom-praotce","color":"rudka","side":"bottom"},{"map":"sever","type":"pin","place":"pazourek","color":"rudka","side":"bottom"},{"map":"sever","type":"pin","place":"oko-vseotce","color":"modr","side":"top"},{"map":"sever","type":"pin","place":"bilozar","color":"inkoust","side":"bottom"},{"map":"sever","type":"area","place":"druid-cervenka","color":"modr","pts":[[853,578],[848,584],[834,590],[813,593],[790,591],[770,587],[757,580],[754,574],[762,568],[776,564],[794,562],[815,563],[834,567],[848,571]]},{"map":"sever","type":"pin","place":"druid-cervenka","color":"modr","icon":"tree","side":"right"},{"map":"sever","type":"pin","place":"vez-moog","color":"inkoust","icon":"tower","side":"right"},{"map":"sever","type":"pin","place":"tabor-mrazu","color":"inkoust","icon":"flame","side":"top"},{"map":"sever","type":"pin","place":"vez-mrazu","color":"inkoust","icon":"tower","side":"right"},{"map":"sever","type":"pin","place":"hrobka-obru","color":"inkoust","icon":"tomb","side":"left"},{"map":"sever","type":"pin","place":"usedlost-pulciku","color":"inkoust","icon":"house","side":"top"},{"map":"stribrne-pomezi","type":"pin","place":"vez-mrazu","color":"inkoust","icon":"tower","side":"right"},{"map":"stribrne-pomezi","type":"pin","place":"beorunova-studna","color":"rudka"},{"map":"stribrne-pomezi","type":"pin","place":"prakamen","color":"rudka"},{"map":"stribrne-pomezi","type":"pin","place":"kamenisko","color":"rudka"},{"map":"okoli-fendelinu","type":"pin","place":"morgurova-mohyla","color":"rudka","side":"bottom"},{"map":"okoli-fendelinu","type":"pin","place":"les-tvari","color":"rudka","side":"left"},{"map":"okoli-fendelinu","type":"area","place":"druid-cervenka","color":"modr","pts":[[1711,1499],[1683,1543],[1604,1578],[1490,1598],[1363,1598],[1250,1578],[1171,1543],[1143,1499],[1171,1455],[1250,1420],[1363,1401],[1490,1401],[1604,1420],[1683,1455]]},{"map":"okoli-fendelinu","type":"pin","place":"druid-cervenka","color":"modr","icon":"tree","side":"bottom"},{"map":"okoli-fendelinu","type":"pin","place":"gauntlgrym","color":"inkoust","label":[860,765],"pts":[[846,830]]},{"map":"okoli-fendelinu","type":"pin","place":"vytrvaly-pristav","color":"inkoust","label":[310,1130],"pts":[[300,1073]]},{"map":"dessarinske-udoli","type":"pin","place":"pazourek","color":"rudka","side":"bottom"},{"map":"dessarinske-udoli","type":"pin","place":"vez-moog","color":"inkoust","icon":"tower","side":"bottom"},{"map":"harshnag","type":"pin","place":"havrani-skala","color":"rudka","label":[90,282],"pts":[[198,282]]},{"map":"harshnag","type":"pin","place":"morgurova-mohyla","color":"rudka","label":[413,458],"pts":[[367,480]]},{"map":"harshnag","type":"pin","place":"les-tvari","color":"rudka","label":[359,626],"pts":[[343,681]]},{"map":"harshnag","type":"pin","place":"pazourek","color":"rudka","label":[844,883],"pts":[[853,948]]},{"map":"harshnag","type":"pin","place":"strom-praotce","color":"rudka","label":[1177,885],"pts":[[1170,767]]},{"map":"harshnag","type":"pin","place":"kamenisko","color":"rudka","label":[1260,556],"pts":[[1294,625]]},{"map":"harshnag","type":"pin","place":"prakamen","color":"rudka","label":[1171,278],"pts":[[1168,340]]},{"map":"harshnag","type":"pin","place":"beorunova-studna","color":"rudka","label":[1253,132],"pts":[[1254,248]]},{"map":"harshnag","type":"pin","place":"velecervova-jeskyne","color":"rudka","label":[731,195],"pts":[[726,239]]},{"map":"harshnag","type":"pin","place":"oko-vseotce","color":"modr","label":[978,123],"pts":[[980,185]]},{"map":"harshnag","type":"pin","place":"bilozar","color":"inkoust","label":[705,482],"pts":[[694,506]]},{"map":"harshnag","type":"pin","place":"mirabar","color":"inkoust","label":[423,278],"pts":[[416,341]]},{"map":"harshnag","type":"pin","place":"luskan","color":"inkoust","label":[159,421],"pts":[[140,476]]},{"map":"harshnag","type":"pin","place":"stribroluni","color":"inkoust","label":[1128,470],"pts":[[1123,529]]},{"map":"harshnag","type":"pin","place":"velehaj","color":"inkoust","label":[1028,580],"pts":[[1139,601]]},{"map":"harshnag","type":"pin","place":"dlouhe-sedlo","color":"inkoust","label":[623,645],"pts":[[528,590]]},{"map":"harshnag","type":"pin","place":"letohrad","color":"inkoust","label":[275,755],"pts":[[201,720]]},{"map":"harshnag","type":"pin","place":"jartar","color":"inkoust","label":[715,756],"pts":[[703,782]]},{"map":"harshnag","type":"pin","place":"trojkanec","color":"inkoust","label":[503,850],"pts":[[598,793]]}];
 const NAMES = {"sever":[["Moře plujících ledů","sea",198,145,0,276,1],["Kotlina Ledového vichru","land",426,98,0,348,1],["Kelvinova mohyla","land",525,118,0,126],["Řeka Šengarn","water",460,173,-18,76],["Desetiměstí","land",482,203,0,109],["Ledový štít","land",216,237,0,109],["Klauthovo údolí","land",577,232,0,159],["Řeka Černého havrana","water",681,257,-80,123],["Železná stezka","road",415,240,60,80],["Deseticesta","road",455,280,-54,64],["Černobrodská silnice","road",675,320,-14,157],["Řeka Mirar","water",750,344,-11,63],["Skaliska","land",789,376,0,62],["Reghedský ledovec","land",710,90,0,173],["Údolí Khedrun","land",945,229,-17,148],["Páteř Světa","mountains",1053,128,0,282,1],["Průsmyk padlých","land",1202,206,0,160],["Nekonečné ledové moře","sea",1421,74,0,268],["Řeka Surbrin","water",1336,199,-55,98],["Mrazivé kopce","land",1246,274,0,135],["Stínový les","forest",1040,287,0,155,1],["Měsíční les","forest",1382,302,-51,102],["Stříbrné pomezí","land",1562,276,0,245,1],["Dlouhá silnice","road",910,410,64,106],["Stříbrolunský průsmyk","road",1490,368,-9,132],["Řeka Surbrin","water",1086,440,-73,94],["Surbrinská stezka","road",1118,461,-52,99],["Surbrinské kopce","land",1010,488,0,121],["Velká blata","land",1236,490,0,160,1],["Stříbrný les","forest",1364,482,76,85],["Druarský les","forest",1519,210,0,114],["Hvězdnokové kopce","land",899,544,50,141],["Chladný les","forest",1596,147,0,106],["Ledové věže","land",1741,121,0,161],["Jelení údolí","land",1977,168,0,106],["Ledové hory","mountains",1953,242,0,170],["Vordrornův hvozd","forest",1866,326,0,136],["Vidličná cesta","road",1738,307,-18,83],["Průsmyk sesuvů","road",1770,394,-12,89],["Arnský les","forest",1876,402,0,93],["Netherilské hory","mountains",1748,445,0,181,1],["Řeka Rauvin","water",1514,483,0,93],["Řeka Delimbir","water",1770,526,0,81],["Zelený les","forest",786,545,0,129,1],["Vysoká silnice","road",692,690,76,99],["Bahna padlých","water",746,830,41,101],["Trojkanecká stezka","road",855,642,-27,105],["Mečové hory","mountains",874,700,-24,149,1],["Hvozd kamenné zahrady","forest",899,753,-31,171],["Dessarinské údolí","land",1068,587,0,175],["Vřesová cesta","road",1178,617,0,75],["Řeka Dessarin","water",1154,648,0,105],["Dessarinské vrchy","land",1090,698,0,131],["Řeka Dessarin","water",1024,703,-88,75],["Jundarův průsmyk","road",1164,716,-37,105],["Sumberské vrchy","land",990,824,0,123],["Dessarinská cesta","road",1042,834,-88,96],["Dlouhá silnice","road",934,804,-71,83],["Dessarinské údolí","land",1091,884,-19,180],["Západní les","forest",882,922,0,82],["Mečové hory","mountains",836,958,57,136,1],["Vysoký hvozd","forest",1532,622,0,201,1],["Ztracené štíty","land",1376,662,0,102],["Hvězdné hory","mountains",1392,747,0,153,1],["Jednorožčí tok","water",1318,945,-48,86],["Daleký les","forest",1816,588,-53,119],["Řeka Delimbir","water",1668,755,-27,82],["Delimbirské údolí","land",1690,800,-42,233],["Anauroch","land",2006,759,0,168,1],["Padlé země","land",1824,834,0,103],["Šedé hřebeny","mountains",1728,900,76,147,1],["Zmrzlé moře","land",2030,642,0,94],["Zářné vodopády","water",1493,934,0,113],["Loagranova řeka","water",1646,935,-24,95],["Kostice","land",376,1058,0,79],["Souostroví Korinn","land",470,1332,0,201],["Červená skaliska","land",723,954,0,119],["Severní brázda","road",944,1046,-34,83],["Řeka Dessarin","water",962,1064,-45,81],["Hvozd Hlubinov","forest",1004,1078,0,110],["Pusté kopce","land",1132,1028,25,113],["Železná silnice","road",1144,961,7,82],["Delimbirské údolí","land",1314,1054,-7,180],["Delimbirská cesta","road",1325,1086,-23,100],["Řeka Delimbir","water",1361,1098,-28,81],["Delimbirské údolí","land",1112,1135,-15,183],["Jižní les","forest",1474,1072,0,87],["Řeka Delimbir","water",1158,1198,-17,84],["Ještěří močál","land",1005,1240,0,95],["Obchodní cesta","road",1084,1258,50,85],["Mlžný les","forest",1198,1290,42,103,1],["Vysoké vřesoviště","land",1416,1240,0,193,1],["Řeka Šedoproudá","water",1656,1010,14,97],["Úsvitný průsmyk","road",1758,1046,13,92],["Les Korouhvička","forest",1905,1048,0,115],["Šedé hřebeny","mountains",1732,1123,0,147,1],["Černá cesta","road",2021,1128,-2,84],["Osamělé vřesoviště","land",1968,1195,0,182],["Zapomenutý hvozd","forest",1862,1216,0,131],["Chelimberský močál","water",1816,1290,0,215,1],["Zastřené vrchy","mountains",1999,1281,0,162,1],["Bryn Shander","town",504,157],["Železník","town",414,195],["Psokámen","town",470,223],["Aurilsbarg","town",225,273],["Ohnišov","town",418,312],["Luskan","city",605,371],["Černobrodský přechod","town",633,369],["Gauntlgrym","town",715,476],["Žárná hora","town",692,497],["Mirabarské doly","town",809,227],["Mirabar","town",827,268],["Xantharlova tvrz","town",859,324],["Mitrilová síň","town",1290,321],["Kamenice","town",1281,332],["Říční sráz","town",1209,372],["Nesmé","town",1163,414],["Hrad Zymorven","fort",1308,389],["Stříbroluní","city",1395,430],["Jestřábí hnízdo","town",1480,388],["Gryfí hnízdo","town",1019,428],["Dlouhé sedlo","town",913,491],["Veleháj","town",1409,483],["Hrad Jelenec","fort",1847,168],["Citadela Adbar","fort",1805,258],["Citadela Felbarr","fort",1540,308],["Závěje","town",1740,337],["Ascore","town",1913,365],["Nová bašta","town",1654,382],["Sundabar","town",1591,408],["Jalantar","town",1555,455],["Vytrvalý přístav","town",626,517],["Letohrad","city",655,584],["Helmova država","town",704,608],["Leilon","town",726,774],["Fendelin","town",783,747],["Trnová država","town",767,915],["Karnathský hostinec","town",798,828],["Trojkanec","town",976,627],["Mornbrynův štít","town",1073,519],["Zvučící rohy","town",1233,605],["Olostinovo panství","town",1348,545],["Noanarova držba","town",1257,632],["Jartar","town",1070,642],["Západní most","town",972,740],["Kamenný most","town",1040,773],["Beliard","town",1057,797],["Kheldell","town",868,886],["Červený Modřín","town",951,851],["Loďařský hostinec","town",1003,938],["Tvrz Předpeklí","fort",1728,545],["Pevnost Dráp","fort",777,973],["Drakotvrz","town",1023,947],["Amphail","town",920,981],["Zlatopole","town",995,993],["Rassalantar","town",897,1036],["Hlubina","city",910,1087],["Noční kámen","town",978,1103],["Uluvin","town",1232,1009],["Sekomber","town",1254,1115],["Zelbros","town",1433,1020],["Julkoun","town",1175,1158],["Dýkobrod","town",1064,1193],["Hostinec Na přícestí","town",1125,1292],["Orlbar","town",1586,959],["Hromvody","town",1495,988],["Lorkh","town",1670,1032],["Parnast","town",1851,1065]]};
-const RUNES = ["Oheň","Led","Krev","Hora","Oblaka","Kámen","Bouře","Vznešenost","Smrt"];
+const RUNES = [{"name":"ohně","place":"havrani-skala","status":"jinde","text":"Prsten má Harshnag"},{"name":"ledu"},{"name":"krve"},{"name":"hor","place":"pazourek","status":"zustala","text":"Zůstala na místě, artefakt je příliš velký"},{"name":"oblaků"},{"name":"kamene"},{"name":"bouře"},{"name":"vznešenosti"},{"name":"smrti","place":"les-tvari","status":"mame","text":"Urnu má Valotus"}];
 const STORY = [];
 const OVERLAYS = [{"map":"okoli-fendelinu","on":"sever","box":[574,390,924,815],"names":[["Zelený les","forest",789,518,17,59],["Vysoká silnice","road",701,660,78,30],["Trojkanecká stezka","road",803,654,-47,43],["Mečové hory","mountains",872,717,-25,67],["Hvozd kamenné zahrady","forest",878,756,-33,99],["Hotenow","peak",692,497],["Letohrad","city",655,585],["Hromostrom","ruin",732,567],["Zaječí","ruin",882,605],["Starovýří studna","ruin",914,647],["Ledový štít","peak",861,700],["Fendelin","town",784,748],["Leilon","ruin",726,774]]},{"map":"dessarinske-udoli","on":"sever","box":[896,591,1213,1000],"names":[["Rohatý potok","water",1005,614,37,37],["Řeka Surbrin","water",1046,617,63,37],["Vřesová cesta","road",1134,611,-15,34],["Řeka Dessarin","water",1149,629,15,28],["Černotlamá bažina","water",997,657,19,33],["Dessarinské vrchy","land",1083,696,19,109],["Řeka Dessarin","water",1038,713,-60,31],["Jundarův průsmyk","road",1168,702,-48,45],["Kamenná silnice","road",999,749,37,29],["Sumberské vrchy","land",985,774,-19,91],["Modřínská stezka","road",963,830,-58,40],["Loďařská cesta","road",975,888,61,36],["Dlouhá silnice","road",935,911,-81,27],["Řeka Dessarin","water",1036,907,-48,28],["Dessarinská cesta","road",1061,903,-58,36],["Gaunstarův potok","water",1106,905,-58,31],["Železná silnice","road",1100,958,14,37],["Zpustlé kopce","land",1090,983,-18,57],["Zaječí","ruin",872,601],["Trojkanec","town",977,628],["Jartar","city",1070,643],["Západní most","town",972,740],["Kamenný most","town",1041,773],["Beliard","town",1057,797],["Rudý Modřín","town",950,852],["Hřebenová síň","temple",1062,861],["Loďařský hostinec","town",1003,938],["Drakotvrz","town",1023,948],["Amphail","town",920,980]]},{"map":"stribrne-pomezi","on":"sever","box":[1100,121,1799,561],"names":[["Páteř světa","mountains",1259,163,-19,145],["Země pod Páteří světa","land",1304,240,-12,108],["Průsmyk padlých","land",1196,261,-13,74],["Mrazivé kopce","land",1243,277,13,63],["Stínový les","forest",1154,297,-34,55],["Měsíční les","forest",1473,167,-16,160],["Měsíční země","land",1427,318,-47,67],["Chladné údolí","land",1585,233,17,95],["Rauvinské hory","mountains",1622,293,28,111],["Průsmyk Mrtvého orka","land",1658,288,-55,27],["Starý Delzoun","land",1702,327,-20,80],["Dolní Rauvinské údolí","land",1267,399,16,120],["Velká blata","land",1255,498,23,116],["Stříbrný les","forest",1362,482,40,55],["Stříbroluňský průsmyk","land",1475,373,-15,80],["Netherilské hory","mountains",1498,403,-7,115],["Sundabarské údolí","land",1594,365,14,78],["Vidličná cesta","road",1651,363,-40,37],["Průsmyk sesuvů","land",1734,396,8,95],["Horní Rauvinské údolí","land",1499,498,-3,100],["Měsíční průsmyk","land",1589,450,-40,62],["Vřesová cesta","road",1387,532,-61,44],["Řeka Surbrin","water",1382,163,-50,31],["Řeka Surbrin","water",1138,423,-47,47],["Řeka Rauvin","water",1370,429,9,35],["Řeka Rudoproud","water",1482,273,8,46],["Řeka Mrazospár","water",1656,393,-16,44],["Pevnost Černých šípů","fort",1303,175],["Zámek Přeludů","fort",1245,271],["Dutý spár","site",1378,265],["Osamělá pevnost","fort",1442,226],["Kamenice","ruin",1193,311],["Mithrilová síň","fort",1224,321],["Prozpěvující Hrdla","temple",1351,334],["Methegrist","ruin",1380,344],["Tvrz Zimopád","town",1293,333],["Mrazivý potok","town",1470,121],["Ÿhlinin stan","site",1634,187],["Thradulfův tábor","town",1556,200],["Rudé spáry","site",1562,252],["Krutosvitova jeskyně","site",1641,264],["Lebkotrhači","site",1633,294],["Srdcorváči","site",1707,282],["Chalarstaukh","town",1567,283],["Malauth","town",1610,318],["Duhová rokle","site",1650,322],["Vaerluth","town",1689,310],["Citadela Felbarr","fort",1540,308],["Wolmadův tábor","town",1488,305],["Hrobky Dekona Thara","site",1469,342],["Čtvrtý vrch","peak",1206,331],["Zničené ruiny Selskartur","ruin",1174,343],["Tábor Černého havrana","site",1194,342],["Říční sráz","town",1208,371],["Panství na Brale","town",1304,389],["Heroldova držba","fort",1341,390],["Khervarr","town",1358,361],["Zymorvenův hrad","fort",1372,421],["Stříbroluní","city",1395,430],["Khelb","town",1430,403],["Jestřábí hnízdo","fort",1480,387],["Auvandel","town",1527,369],["Nesmé","town",1163,414],["Hvězdovrch","peak",1269,426],["Vrchol Stařec","peak",1179,462],["Rychlonaděj","town",1129,484],["Vznešená","peak",1448,439],["Opatství Ruky Paní Pohromy","temple",1432,453],["Lhuvenov","town",1459,475],["Chřibopád","town",1496,448],["Jalanthar","town",1555,455],["Veleháj","city",1409,484],["Sundabar","city",1591,408],["Nová bašta","town",1653,382],["Dalagarova dýka","peak",1701,371],["Sněžné Závěje","town",1740,337],["Baraskur","town",1737,377],["Rauvinský brod","town",1602,420],["Hora Thorog","peak",1713,458],["Telkounova věž","site",1696,473],["Hora Ieldruin","peak",1678,482],["Zakrnělé tůně","site",1528,477],["Mlžná Citadela","fort",1620,553],["Zapovězené podsvětí","ruin",1644,592]]},{"map":"harshnag","on":"sever","box":[536,40,1626,806],"runes":[[615,153,711,203],[592,340,664,363],[786,227,880,250],[1022,173,1154,223],[1239,135,1315,186],[1419,136,1541,189],[1365,269,1459,291],[726,306,844,360],[715,509,821,530],[723,507,813,530],[1008,348,1104,371],[934,453,1002,501],[1314,478,1400,501],[1327,384,1474,407],[1549,451,1657,473],[855,638,966,660],[1028,657,1108,679],[1400,549,1488,602],[1124,721,1218,744]]}];
 // Small shared helpers. build.js joins src/js/*.js, in its listed order,
@@ -289,6 +325,8 @@ const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Lower case without accents, so "stribroluni" finds Stříbroluní.
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const runeAt = id => RUNES.find(r => r.place === id);
 
 function svgEl(tag, attrs = {}, parent) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -617,7 +655,7 @@ function drawMap() {
   const size = a => { const xs = ptsOf(a).map(p => p[0]), ys = ptsOf(a).map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
   for (const a of ANNOTATIONS.filter(a => a.map === here).sort((a, b) => size(b) - size(a))) {
     const p = placeById[a.place];
-    const g = drawShape({ ...a, pts: ptsOf(a), icon: a.icon || { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $('g-areas'), $('g-labels'));
+    const g = drawShape({ ...a, pts: ptsOf(a), icon: a.icon || { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p && runeAt(p.id)?.name }, $('g-areas'), $('g-labels'));
     noted.add(p.id);
     g.dataset.place = p.id;
     clickable(g, p.name, () => go(currentMapId, p.id));
@@ -659,6 +697,7 @@ function setLayer(name, on) {
 
 function highlightPlace(id) {
   document.querySelectorAll('.hit.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('[data-row]').forEach(a => a.dataset.row === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (id) document.querySelectorAll(`[data-place="${id}"]`).forEach(e => e.classList.add('on'));
 }
 
@@ -966,7 +1005,7 @@ function travel(from, left) {
   requestAnimationFrame(frame);
 }
 
-// The sheet at the side: a place, the atlas, the story, the runes, search.
+// The sheet at the side: a place, the atlas, the story, search.
 
 const STATUS = { hotovo: 'Prozkoumáno', ztraceno: 'Předběhli nás', hledame: 'Ještě jsme tam nebyli' };
 let panelKind = null, panelFrom = null;
@@ -979,7 +1018,7 @@ function openPanel(kind, html) {
   $('panel').hidden = false;
   $('panel').scrollTop = 0;
   document.body.classList.add('panel-open');
-  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', b.dataset.action === kind));
+  document.querySelectorAll('#tools [aria-controls=panel]').forEach(b => b.setAttribute('aria-expanded', b.dataset.action === kind));
   if (!wasOpen && view.map) view.atHome ? goHome() : applyView();
 }
 
@@ -987,7 +1026,7 @@ function hidePanel() {
   if ($('panel').hidden) return;
   $('panel').hidden = true; panelKind = null;
   document.body.classList.remove('panel-open');
-  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', false));
+  document.querySelectorAll('#tools [aria-controls=panel]').forEach(b => b.setAttribute('aria-expanded', false));
   highlightPlace(null);
   if (view.map) view.atHome ? goHome() : applyView();
   if (panelFrom?.isConnected) panelFrom.focus({ preventScroll: true });
@@ -997,9 +1036,10 @@ const sessionsAt = id => STORY.filter(s => s.places.includes(id));
 
 function placePanel(p) {
   const maps = Object.keys(p.on).filter(m => m !== view.map.id);
-  const told = sessionsAt(p.id);
+  const told = sessionsAt(p.id), rune = runeAt(p.id);
   openPanel('place', `<h1>${esc(p.name)}</h1><p class="kind">${esc(p.num ? `Jartar, číslo ${p.num}` : p.kind)}</p>
-    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}${p.rune ? `, našli jsme runu ${esc(p.rune)}` : ''}</p>` : ''}
+    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}</p>` : ''}
+    ${rune ? `<p class="rune-here"><b>Runa ${esc(rune.name)}</b>: ${runeState(rune)}</p>` : ''}
     ${p.text && p.text.replace('.', '') !== STATUS[p.status] ? `<p>${esc(p.text)}</p>` : ''}
     ${p.opens && p.opens !== view.map.id ? `<p><a class="btn" href="#/${p.opens}">Otevřít mapu</a></p>` : ''}
     ${told.length ? `<h2>V příběhu</h2><ul class="list">${told.map(s => `<li><a href="#/pribeh/${s.id}"><span>${esc(s.title)}</span><small>${esc(s.label)}</small></a></li>`).join('')}</ul>` : ''}
@@ -1024,15 +1064,6 @@ function storyPanel(id) {
 // place, else the first map that does.
 const homeMapOf = p => p.on[view.map?.id] ? view.map.id : Object.keys(p.on)[0];
 
-function runesPanel() {
-  const got = new Set(PLACES.map(p => p.rune).filter(Boolean));
-  const sites = PLACES.filter(p => p.status);
-  const map = view.map.id;
-  openPanel('runes', `<h1>Runy obrů</h1><p class="kind">Našli jsme ${got.size} z ${RUNES.length}</p>
-    <div class="runes">${RUNES.map(r => `<span class="${got.has(r) ? 'got' : ''}">${esc(r)}</span>`).join('')}</div>
-    <h2>Mohyly</h2><ul class="list">${sites.map(p => `<li><a href="#/${p.on[map] ? map : 'sever'}/${p.id}"><span>${esc(p.name)}</span><small>${STATUS[p.status]}</small></a></li>`).join('')}</ul>`);
-}
-
 function searchPanel() {
   openPanel('search', `<h1>Hledat</h1><input type="search" id="q" placeholder="Místo, mapa, událost" aria-label="Hledat"><ul class="list" id="results"></ul>`);
   const q = $('q');
@@ -1055,6 +1086,56 @@ function searchResults(query) {
     ...STORY.filter(s => hit(`${s.title} ${s.text.join(' ')}`)).map(s => [s.title, s.label, `href="#/pribeh/${s.id}"`]),
   ].slice(0, 40);
   return rows.length ? rows.map(([a, b, link]) => `<li><a ${link}><span>${esc(a)}</span><small>${esc(b)}</small></a></li>`).join('') : '<li><p>Nic takového tu není.</p></li>';
+}
+
+// The bar on the left: the nine runes, where each was found and what became
+// of it, then the other mounds. On a narrow screen it lies over the map instead of
+// beside it, starts closed, and closes again once something in it is picked.
+
+const RUNE_STATUS = { mame: 'Máme', jinde: 'Má ji někdo jiný', zustala: 'Zůstala na místě' };
+const runeState = r => esc(r.text || RUNE_STATUS[r.status]);
+const beside = () => innerWidth > 1100;
+
+// A picture of what each rune stands for, drawn in lines on a 24 × 24 field.
+const RUNE_ICONS = {
+  ohně: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2.500-5 .3 2 1 3 2 3.500C10 9 10.500 6 12 3z',
+  ledu: 'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500',
+  krve: 'M12 3c3.500 5 6 8 6 11.500a6 6 0 0 1-12 0C6 11 8.500 8 12 3zM9 14.500a3 3 0 0 0 3 3',
+  hor: 'M2.500 19.500L9.500 6l4 7.500 2.500-4 5.500 10zM7.300 10.200l2.200 1.800 1.900-2.300',
+  oblaků: 'M7 18.500a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600-1.200A4.600 4.600 0 0 1 17 18.500z',
+  kamene: 'M4 18.500l-1-5 4-6.500 6-2 6 4 2 6-3 3.500zM7 7l3 5.500 9-3.500M10 12.500l-1.500 6',
+  bouře: 'M13.500 2.500L5 13.500h6l-1.500 8L19 10h-6.500z',
+  vznešenosti: 'M4 18.500L2.500 7.500l5.500 4L12 5l4 6.500 5.500-4-1.500 11zM4.500 15.500h15',
+  smrti: 'M8 20.500v-3.200A7.500 7.500 0 1 1 16 17.300v3.200zM12 17.500v3M8.600 11.500h.8M14.600 11.500h.8',
+};
+const runeStone = name => `<svg class="stone" viewBox="0 0 24 24" aria-hidden="true"><path d="${RUNE_ICONS[name]}"/></svg>`;
+
+function drawRunebar() {
+  const link = p => `href="#/${homeMapOf(p)}/${p.id}" data-row="${p.id}"`;
+  const found = RUNES.filter(r => r.place), missing = RUNES.filter(r => !r.place);
+  // The mounds carry the markers they have on the map.
+  const mark = p => { const eye = p.kind === 'Orákulum'; return `<svg class="marker c-${eye ? 'modr' : 'rudka'} ${p.status === 'ztraceno' ? 'is-lost' : ''}" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" class="disc"/><path d="${ICONS[eye ? 'eye' : 'mound']}" class="glyph"/></svg>`; };
+  const mounds = status => {
+    const rows = PLACES.filter(p => p.status === status && !runeAt(p.id));
+    return rows.length ? `<h3>${status === 'hledame' ? 'Kde jsme ještě nebyli' : STATUS[status]}</h3><ul class="mounds">${rows.map(p => `<li><a ${link(p)}>${mark(p)}<span>${esc(p.name)}</span></a></li>`).join('')}</ul>` : '';
+  };
+  $('runebar-body').innerHTML = `<h2>Runy obrů</h2><p class="tally">Našli jsme <b>${found.length}</b> z ${RUNES.length}</p>
+    <ul class="found-runes">${found.map(r => `<li class="${r.status}"><a ${link(placeById[r.place])}>${runeStone(r.name)}<span><b>Runa ${esc(r.name)}</b><span>${esc(placeById[r.place].name)}</span><small>${runeState(r)}</small></span></a></li>`).join('')}</ul>
+    ${missing.length ? `<h3>Tyto runy hledáme</h3><ul class="missing-runes">${missing.map(r => `<li>${runeStone(r.name)}<span>${esc(r.name)}</span></li>`).join('')}</ul>` : ''}
+    ${mounds('hledame')}${mounds('ztraceno')}${mounds('hotovo')}`;
+}
+
+function setRunebar(open, remember) {
+  $('runebar').hidden = !open;
+  document.body.classList.toggle('runes-open', open);
+  document.querySelector('#tools [data-action=runes]').setAttribute('aria-expanded', open);
+  if (remember && beside()) store.set('runy', open ? '1' : '0');
+  if (view.map) view.atHome ? goHome() : applyView();
+}
+
+function initRunebar() {
+  setRunebar(beside() && store.get('runy') !== '0');
+  $('runebar').addEventListener('click', e => { if (e.target.closest('a') && !beside()) setRunebar(false); });
 }
 
 // Drawing mode. Sketches stay in this browser; "Zkopírovat náčrty" turns
@@ -1214,6 +1295,7 @@ function showMap(id) {
   currentMapId = id;
   setMap(id);
   renderNav(id);
+  drawRunebar(); // its links stay on this map where they can
 }
 
 // Closes the panel, and takes the place or session out of the address.
@@ -1226,7 +1308,7 @@ const toggle = (kind, open) => () => panelKind === kind ? closePanel() : (setDra
 const ACTIONS = {
   atlas: toggle('atlas', atlasPanel),
   story: toggle('story', () => storyPanel()),
-  runes: toggle('runes', runesPanel),
+  runes: () => setRunebar($('runebar').hidden, true),
   search: toggle('search', searchPanel),
   draw: () => setDrawing(!draw.on),
   close: closePanel,
@@ -1259,6 +1341,7 @@ addEventListener('hashchange', route);
 // No story published yet: nothing to open.
 document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
 initView();
+initRunebar();
 initOverlays();
 route();
 // Lettering is measured to place the ticks, so measure again in the real font.

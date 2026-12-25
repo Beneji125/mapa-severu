@@ -16,7 +16,7 @@ src/
     places.json            places: where each one is on every map it appears on
     annotations.json       outlines and pins drawn over the maps
     story.json             the sessions (empty for now, which hides Příběh)
-    runes.json             the nine giant runes
+    runes.json             the nine giant runes: where found, what became of them
     overlays.json          written by tools/align.js; don't edit it
     names.json             the big map's names, written by tools/lift.py
 tools/align.js         bends the closer maps to lie on the big one
@@ -34,9 +34,13 @@ tests/smoke.js         opens the built page and uses it like a visitor
 3. Commit both. `node tests/smoke.js` needs Playwright; GitHub runs it too.
 
 All coordinates are pixels of the map's picture, as given by `w` and `h` in
-`maps.json`. A place's `status` is `hotovo`, `ztraceno` or `hledame`; giving
-it a `rune` also marks that rune as found. `side` (`left` or `right`) moves a
+`maps.json`. A place's `status` is `hotovo`, `ztraceno` or `hledame`. `side` (`left` or `right`) moves a
 Fendelin building's name beside its dot instead of under it.
+
+A rune's `name` is what follows "Runa" ("hor", "smrti"). Once found it gets the
+`place` and a `status`, `mame`, `jinde` (someone else has it) or
+`zustala` (left where it was); `text`
+is optional and replaces the status in words.
 
 ## Adding sketches
 

@@ -23,7 +23,7 @@
   <div id="tools">
     <button data-action="atlas" aria-expanded="false" aria-controls="panel">Mapy</button>
     <button data-action="story" aria-expanded="false" aria-controls="panel">Příběh</button>
-    <button data-action="runes" aria-expanded="false" aria-controls="panel">Runy</button>
+    <button data-action="runes" aria-expanded="false" aria-controls="runebar">Runy</button>
     <button data-action="search" aria-expanded="false" aria-controls="panel">Hledat</button>
     <button data-action="draw" aria-pressed="false">Kreslit</button>
   </div>
@@ -67,6 +67,11 @@
     <p id="draw-hint"></p>
   </section>
 </main>
+
+<aside id="runebar" aria-label="Runy obrů" hidden>
+  <button id="runebar-close" data-action="runes" aria-label="Zavřít runy">✕</button>
+  <div id="runebar-body"></div>
+</aside>
 
 <aside id="panel" aria-label="Podrobnosti" tabindex="-1" hidden>
   <button id="panel-close" data-action="close" aria-label="Zavřít">✕</button>

@@ -1,1 +1,11 @@
-["Oheň", "Led", "Krev", "Hora", "Oblaka", "Kámen", "Bouře", "Vznešenost", "Smrt"]
+[
+  {"name": "ohně", "place": "havrani-skala", "status": "jinde", "text": "Prsten má Harshnag"},
+  {"name": "ledu"},
+  {"name": "krve"},
+  {"name": "hor", "place": "pazourek", "status": "zustala", "text": "Zůstala na místě, artefakt je příliš velký"},
+  {"name": "oblaků"},
+  {"name": "kamene"},
+  {"name": "bouře"},
+  {"name": "vznešenosti"},
+  {"name": "smrti", "place": "les-tvari", "status": "mame", "text": "Urnu má Valotus"}
+]

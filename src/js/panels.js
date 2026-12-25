@@ -1,4 +1,4 @@
-// The sheet at the side: a place, the atlas, the story, the runes, search.
+// The sheet at the side: a place, the atlas, the story, search.
 
 const STATUS = { hotovo: 'Prozkoumáno', ztraceno: 'Předběhli nás', hledame: 'Ještě jsme tam nebyli' };
 let panelKind = null, panelFrom = null;
@@ -11,7 +11,7 @@ function openPanel(kind, html) {
   $('panel').hidden = false;
   $('panel').scrollTop = 0;
   document.body.classList.add('panel-open');
-  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', b.dataset.action === kind));
+  document.querySelectorAll('#tools [aria-controls=panel]').forEach(b => b.setAttribute('aria-expanded', b.dataset.action === kind));
   if (!wasOpen && view.map) view.atHome ? goHome() : applyView();
 }
 
@@ -19,7 +19,7 @@ function hidePanel() {
   if ($('panel').hidden) return;
   $('panel').hidden = true; panelKind = null;
   document.body.classList.remove('panel-open');
-  document.querySelectorAll('#tools [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', false));
+  document.querySelectorAll('#tools [aria-controls=panel]').forEach(b => b.setAttribute('aria-expanded', false));
   highlightPlace(null);
   if (view.map) view.atHome ? goHome() : applyView();
   if (panelFrom?.isConnected) panelFrom.focus({ preventScroll: true });
@@ -29,9 +29,10 @@ const sessionsAt = id => STORY.filter(s => s.places.includes(id));
 
 function placePanel(p) {
   const maps = Object.keys(p.on).filter(m => m !== view.map.id);
-  const told = sessionsAt(p.id);
+  const told = sessionsAt(p.id), rune = runeAt(p.id);
   openPanel('place', `<h1>${esc(p.name)}</h1><p class="kind">${esc(p.num ? `Jartar, číslo ${p.num}` : p.kind)}</p>
-    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}${p.rune ? `, našli jsme runu ${esc(p.rune)}` : ''}</p>` : ''}
+    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}</p>` : ''}
+    ${rune ? `<p class="rune-here"><b>Runa ${esc(rune.name)}</b>: ${runeState(rune)}</p>` : ''}
     ${p.text && p.text.replace('.', '') !== STATUS[p.status] ? `<p>${esc(p.text)}</p>` : ''}
     ${p.opens && p.opens !== view.map.id ? `<p><a class="btn" href="#/${p.opens}">Otevřít mapu</a></p>` : ''}
     ${told.length ? `<h2>V příběhu</h2><ul class="list">${told.map(s => `<li><a href="#/pribeh/${s.id}"><span>${esc(s.title)}</span><small>${esc(s.label)}</small></a></li>`).join('')}</ul>` : ''}
@@ -55,15 +56,6 @@ function storyPanel(id) {
 // Where a link from the story leads: the map already open if it has the
 // place, else the first map that does.
 const homeMapOf = p => p.on[view.map?.id] ? view.map.id : Object.keys(p.on)[0];
-
-function runesPanel() {
-  const got = new Set(PLACES.map(p => p.rune).filter(Boolean));
-  const sites = PLACES.filter(p => p.status);
-  const map = view.map.id;
-  openPanel('runes', `<h1>Runy obrů</h1><p class="kind">Našli jsme ${got.size} z ${RUNES.length}</p>
-    <div class="runes">${RUNES.map(r => `<span class="${got.has(r) ? 'got' : ''}">${esc(r)}</span>`).join('')}</div>
-    <h2>Mohyly</h2><ul class="list">${sites.map(p => `<li><a href="#/${p.on[map] ? map : 'sever'}/${p.id}"><span>${esc(p.name)}</span><small>${STATUS[p.status]}</small></a></li>`).join('')}</ul>`);
-}
 
 function searchPanel() {
   openPanel('search', `<h1>Hledat</h1><input type="search" id="q" placeholder="Místo, mapa, událost" aria-label="Hledat"><ul class="list" id="results"></ul>`);
