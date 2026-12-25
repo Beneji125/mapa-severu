@@ -1,6 +1,6 @@
 [
   {"id": "havrani-skala", "name": "Havraní skála", "kind": "Mohyla předků", "on": {"sever": [663, 223], "harshnag": [198, 282]}, "status": "hotovo", "rune": "Oheň", "text": "První mohyla, kterou jsme našli. Získali jsme tu prsten s runou ohně."},
-  {"id": "morgurova-mohyla", "name": "Morgurova mohyla", "kind": "Mohyla předků", "on": {"sever": [785, 380], "okoli-fendelinu": [1286, 283], "harshnag": [367, 480]}, "status": "ztraceno", "text": "Předběhli nás."},
+  {"id": "morgurova-mohyla", "name": "Morghurova mohyla", "kind": "Mohyla předků", "on": {"sever": [785, 380], "okoli-fendelinu": [1286, 283], "harshnag": [367, 480]}, "status": "ztraceno", "text": "Předběhli nás."},
   {"id": "les-tvari", "name": "Les Tváří", "kind": "Mohyla předků", "on": {"sever": [768, 550], "okoli-fendelinu": [1153, 1332], "harshnag": [343, 681]}, "status": "hotovo", "rune": "Smrt", "text": "Mohyla v Zeleném lese. Máme z ní runu smrti."},
   {"id": "pazourek", "name": "Pazourek", "kind": "Mohyla předků", "on": {"sever": [1171, 764], "dessarinske-udoli": [1027, 618], "harshnag": [853, 948]}, "status": "hotovo", "rune": "Hora", "text": "Na západním okraji Vysokého hvozdu, za Jundarovým průsmykem. Artefakt s runou hory tu zůstal, je příliš velký na odnesení."},
   {"id": "strom-praotce", "name": "Strom Praotce", "kind": "Mohyla předků", "on": {"sever": [1444, 622], "harshnag": [1170, 767]}, "status": "hledame", "text": "V severní části Vysokého hvozdu."},
@@ -26,8 +26,8 @@
   {"id": "hromostrom", "name": "Hromostrom", "kind": "Ruiny", "on": {"okoli-fendelinu": [928, 1466]}},
   {"id": "zajeci", "name": "Zaječí", "kind": "Ruiny", "on": {"okoli-fendelinu": [1856, 1658], "dessarinske-udoli": [113, 157]}, "text": "Sídlo Letice."},
   {"id": "starovyri-studna", "name": "Starovýří studna", "kind": "Ruiny", "on": {"okoli-fendelinu": [2047, 1902]}},
-  {"id": "druid-cervenka", "name": "Druid Červenka", "kind": "Osoba", "on": {"okoli-fendelinu": [1427, 1500]}, "text": "Druid Zeleného lesa."},
-  {"id": "vez-moos", "name": "Věž Moos", "kind": "Místo", "on": {"dessarinske-udoli": [434, 436]}},
+  {"id": "druid-cervenka", "name": "Druid Červenka", "kind": "Osoba", "on": {"sever": [803, 577], "okoli-fendelinu": [1427, 1500]}, "text": "Druid Zeleného lesa."},
+  {"id": "vez-moog", "name": "Věž Moog", "kind": "Místo", "on": {"sever": [992, 696], "dessarinske-udoli": [434, 436]}},
   {"id": "fe-svatyne", "name": "Svatyně štěstí", "kind": "Fendelin", "on": {"fendelin": [1036, 761]}, "side": "left"},
   {"id": "fe-kovarna", "name": "Kovárna", "kind": "Fendelin", "on": {"fendelin": [1154, 586]}, "side": "left"},
   {"id": "fe-zbozi", "name": "Barthenovo zboží", "kind": "Fendelin", "on": {"fendelin": [1382, 574]}, "side": "right"},

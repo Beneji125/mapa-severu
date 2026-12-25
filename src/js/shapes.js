@@ -31,9 +31,11 @@ function smoothPath(pts, closed) {
 }
 
 // A mound's marker: its dome, as on the printed maps, on a disc that says by
-// colour and corner sign how we did there.
+// colour and corner sign how we did there. A note can ask for another with `icon`.
 const ICONS = {
   mound: 'M-6.500 4.500a6.500 7 0 0 1 13 0z',
+  tower: 'M-5.500-7h2.500v2h1.800v-2h2.400v2h1.800v-2h2.500v5l-1.500 1.500V7h-8V-.500L-5.500-2z',
+  tree: 'M-1.200 7.500V3.500H-6.500L-3.500-.500H-5.500L0-8 5.500-.500H3.500L6.500 3.500H1.200V7.500z',
   eye: 'M-7.500 0Q0-7.500 7.500 0Q0 7.500-7.500 0zM0-2.300a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 1 0 0-4.600z',
 };
 const MARKS = {

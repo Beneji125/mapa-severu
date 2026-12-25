@@ -33,6 +33,7 @@ for (const p of data.PLACES) {
 data.ANNOTATIONS.forEach((a, i) => {
   const what = `poznámka ${i + 1} (${a.place || a.name})`;
   if (a.place && !places.has(a.place)) bad(`${what}: neznámé místo`);
+  if (a.icon && !['mound', 'eye', 'tower', 'tree'].includes(a.icon)) bad(`${what}: neznámá značka "${a.icon}"`);
   if (!a.place) bad(`${what}: chybí místo`);
   if (!['area', 'pin', 'route', 'label', 'free'].includes(a.type)) bad(`${what}: neznámý druh "${a.type}"`);
   if (!['rudka', 'modr', 'zelen', 'zlato', 'inkoust'].includes(a.color)) bad(`${what}: neznámá barva "${a.color}"`);
