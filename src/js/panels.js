@@ -31,7 +31,7 @@ function placePanel(p) {
   const maps = Object.keys(p.on).filter(m => m !== view.map.id);
   const told = sessionsAt(p.id);
   openPanel('place', `<h1>${esc(p.name)}</h1><p class="kind">${esc(p.num ? `Jartar, číslo ${p.num}` : p.kind)}</p>
-    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}${p.rune ? `, máme runu ${esc(p.rune)}` : ''}</p>` : ''}
+    ${p.status ? `<p class="status ${p.status}">${STATUS[p.status]}${p.rune ? `, našli jsme runu ${esc(p.rune)}` : ''}</p>` : ''}
     ${p.text && p.text.replace('.', '') !== STATUS[p.status] ? `<p>${esc(p.text)}</p>` : ''}
     ${p.opens && p.opens !== view.map.id ? `<p><a class="btn" href="#/${p.opens}">Otevřít mapu</a></p>` : ''}
     ${told.length ? `<h2>V příběhu</h2><ul class="list">${told.map(s => `<li><a href="#/pribeh/${s.id}"><span>${esc(s.title)}</span><small>${esc(s.label)}</small></a></li>`).join('')}</ul>` : ''}
@@ -64,7 +64,7 @@ function runesPanel() {
   const got = new Set(PLACES.map(p => p.rune).filter(Boolean));
   const sites = PLACES.filter(p => p.status);
   const map = view.map.id;
-  openPanel('runes', `<h1>Runy obrů</h1><p class="kind">Máme ${got.size} z ${RUNES.length}</p>
+  openPanel('runes', `<h1>Runy obrů</h1><p class="kind">Našli jsme ${got.size} z ${RUNES.length}</p>
     <div class="runes">${RUNES.map(r => `<span class="${got.has(r) ? 'got' : ''}">${esc(r)}</span>`).join('')}</div>
     <h2>Mohyly</h2><ul class="list">${sites.map(p => `<li><a href="#/${p.on[map] ? map : 'sever'}/${p.id}"><span>${esc(p.name)}</span><small>${STATUS[p.status]}</small></a></li>`).join('')}</ul>`);
 }
