@@ -10,7 +10,7 @@
 # that ran under the names, drawn again across the gaps. "pen" is how thick the
 # map's lines are, "river" its outline and water (blue, green, red) and how
 # wide each is. "from" says where to copy the ground for a name from, when what's
-# round it isn't enough to tell.
+# round it isn't enough to tell, and "never" are boxes to leave alone.
 import json, os, sys
 import cv2
 import numpy as np
@@ -53,13 +53,17 @@ h, s, v = cv2.split(hsv)
 net = (((h < 8) | (h > 170)) & (s > 110) & (v < 190)).astype(np.uint8) * 255
 if MAP == 'stribrne-pomezi': net |= ((h > 88) & (h < 125) & (s > 35)).astype(np.uint8) * 255
 net = cv2.dilate(cv2.morphologyEx(net, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)), np.ones((px(5) | 1,) * 2, np.uint8))
+if MAP == 'sever':  # its other names are still there: keep clear of their letters
+    black = cv2.morphologyEx((v < 75).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) & (cv2.blur(((s < 45) & (v > 175)).astype(np.float32), (13, 13)) > .22) & (cv2.erode(v, np.ones((3, 3), np.uint8)) < 35)
+    letters = (black.astype(np.uint8) | (((h < 10) | (h > 168)) & (s > 40)).astype(np.uint8) | ((h > 104) & (h < 122) & (s > 95) & (v > 90) & (v < 215)).astype(np.uint8)) * 255
+    net |= cv2.dilate(letters, np.ones((9, 9), np.uint8))
 if MAP == 'dessarinske-udoli': net |= ((h > 95) & (h < 116) & (s > 40) & (v > 160)).astype(np.uint8) * 255
 for _, line in data['lines']: cv2.polylines(net, [np.array(line, np.int32)], False, 255, px(8))
-fit = next(a for a in json.load(open(f'{ROOT}/tools/alignment.json', encoding='utf-8')) if a['map'] == MAP)
-crop = fit['crop']
+fit = next((a for a in json.load(open(f'{ROOT}/tools/alignment.json', encoding='utf-8')) if a['map'] == MAP), {})
+crop = fit.get('crop', [0, 0, W, H])
 frame = np.full((H, W), 255, np.uint8)
 frame[crop[1]:crop[3], crop[0]:crop[2]] = 0
-if 'hole' in fit: frame[fit['hole'][1]:, fit['hole'][0]:] = 255
+for x0, y0, x1, y1 in data.get('never', []): frame[y0:y1, x0:x1] = 255
 hole &= ~frame
 banned = ((hole | net | frame) > 0).astype(np.float32)
 
@@ -98,7 +102,7 @@ while tiles:
         diff = cv2.matchTemplate(soft[sy0:sy1, sx0:sx1], soft[y0:y1, x0:x1] * ring[..., None], cv2.TM_SQDIFF, mask=np.dstack([ring] * 3).astype(np.float32))
         bad = cv2.matchTemplate(banned[sy0:sy1, sx0:sx1], gap.astype(np.float32), cv2.TM_CCORR)
     yy, xx = np.mgrid[sy0:sy0 + diff.shape[0], sx0:sx0 + diff.shape[1]]
-    cost = diff / max(ring.sum(), 1) + (0 if home else np.hypot(xx - x0, yy - y0) / PEN * .6) + bad / gap.sum() * 60000
+    cost = diff / max(ring.sum(), 1) + (0 if home else np.hypot(xx - x0, yy - y0) / PEN * .6) + bad / gap.sum() * (300000 if MAP == 'sever' else 60000)
     j, i = np.unravel_index(np.argmin(cost), cost.shape); j += sy0; i += sx0
     n, m = y1 - y0, x1 - x0
     piece = im[j:j + n, i:i + m].astype(np.float32)
@@ -135,7 +139,7 @@ for kind, line in data['lines']:
         k = 1 if kind == 'R' else .5
         ink(line, edge, outer * k); ink(line, water, inner * k * (1 if kind == 'R' else .7))
 for kind, line in data['lines']:
-    if kind == 's': ink(line, (190, 215, 225), 3.6); ink(line, (38, 36, 118), 1.9)
+    if kind == 's': ink(line, (190, 215, 225), 3.6); ink(line, *(((78, 62, 148), 2.6) if MAP == 'sever' else ((38, 36, 118), 1.9)))
     if kind == 'd':
         for r, c in ((2.2, (190, 215, 225)), (1.45, (38, 36, 118))):
             for x, y in curve(line, 5.2 * PEN): cv2.circle(big, (int(x * Z), int(y * Z)), int(r * PEN * Z), c, -1, cv2.LINE_AA)

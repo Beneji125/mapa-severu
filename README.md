@@ -44,12 +44,14 @@ A named route needs no place; give it `"layer": "trasy"`.
 
 ## Laying one map over another
 
-`tools/alignment.json` lists the same towns and landmarks on both maps. To
+`tools/alignment.json` lists the same towns, landmarks, roads and rivers on both
+maps, and the outline each laid map fades out at. To
 improve a fit or add a map, edit it, run `node tools/align.js` (needs
 Playwright; it writes `docs/maps/over/` and `overlays.json`), then `node build.js`.
 
 A map with `"names": true` is laid without its printed names, which the site
-draws itself. Its clean picture and the names are in `tools/clean/`; `tools/erase.py` makes the picture.
+draws itself. Its clean picture and the names are in `tools/clean/`, with `sever` for the
+names of the big map that an outline would cut in two; `tools/erase.py` makes the picture.
 
 ## Hosting
 
