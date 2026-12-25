@@ -52,6 +52,11 @@ function drawMap() {
     svgEl('circle', { r: 17, fill: 'transparent' }, g);
     svgEl('circle', { r: p.kind === 'Jartar' ? 14 : p.opens ? 7.5 : p.kind === 'Fendelin' ? 6 : 10, class: 'dot' }, g);
     clickable(g, p.name, () => go(currentMapId, p.id));
+    if (p.kind === 'Fendelin') { // the town map doesn't print these names itself
+      const t = svgEl('g', { class: 'c-inkoust', 'data-at': p.on[here].join(',') }, $('g-labels'));
+      svgEl('text', { class: 'label', ...({ left: { x: -13, y: 5, style: 'text-anchor:end' }, right: { x: 13, y: 5, style: 'text-anchor:start' } }[p.side] || { y: 23 }) }, t).textContent = p.name;
+      t.style.pointerEvents = 'none';
+    }
   }
   drawSketches();
   applyLayers();
