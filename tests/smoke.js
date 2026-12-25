@@ -124,7 +124,7 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     async 'travelling between maps ends cleanly, or when interrupted'() {
       const page = await open('#/sever');
       const sheet = state => page.waitForSelector('#travel', { state });
-      for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'harshnag', 'sever']) {
+      for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'mirabar', 'sever', 'mornbrynuv-stit', 'harshnag', 'sever']) {
         await page.evaluate(id => { location.hash = `#/${id}`; }, id);
         await sheet('visible');
         await sheet('hidden');
