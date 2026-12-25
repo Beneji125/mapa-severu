@@ -55,6 +55,8 @@ button{cursor:pointer;background:none;border:0}
 .name-land .printed{font-size:15px;fill:#6b5836}
 .name-water .printed,.name-road .printed{font-size:13px;font-style:italic;fill:#34589c;dominant-baseline:central}
 .name-road .printed{fill:#8d1c16}
+.name-sea .printed{font-size:18px;font-style:italic;font-weight:700;fill:#1f4f74;dominant-baseline:central}
+.big .printed{font-size:23px}
 .symbol .under{fill:none;stroke:#fbf3dc;stroke-width:5;stroke-linejoin:round}
 .symbol .over{fill:#1d150e;stroke:#1d150e;stroke-width:1}
 .name-town .over,.name-peak .over{fill:#fbf3dc;stroke-width:2}
@@ -65,6 +67,9 @@ button{cursor:pointer;background:none;border:0}
 .is-done .disc{fill:var(--zelen)}
 .is-lost .disc{fill:#7c6f63}
 .hit:hover .disc,.hit:focus-visible .disc,.hit.on .disc{stroke:#f0b94b;stroke-width:4}
+.leaving{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.leaving>div,.leaving>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leaving img{position:absolute;display:block}
 #travel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #overlay *{vector-effect:none}
 .c-rudka{--c:var(--rudka)} .c-modr{--c:var(--modr)} .c-zlato{--c:var(--zlato)} .c-zelen{--c:var(--zelen)} .c-inkoust{--c:var(--inkoust)}

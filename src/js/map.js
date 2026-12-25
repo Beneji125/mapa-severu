@@ -1,8 +1,8 @@
-// What's drawn over the current map: notes, planned routes, places and the
+// What's drawn over the current map: notes, places and the
 // frames of the closer maps.
 
 const placeById = Object.fromEntries(PLACES.map(p => [p.id, p]));
-const layers = Object.assign({ poznamky: true, trasy: false, nacrty: true }, JSON.parse(store.get('vrstvy') || '{}'));
+const layers = Object.assign({ poznamky: true, nacrty: true }, JSON.parse(store.get('vrstvy') || '{}'));
 
 function showTip(text, x, y) {
   const r = $('stage').getBoundingClientRect(), t = $('tip');
@@ -24,7 +24,7 @@ function clickable(g, name, open) {
 }
 
 function drawMap() {
-  for (const id of ['g-frames', 'g-routes', 'g-areas', 'g-names', 'g-places', 'g-labels', 'g-live']) $(id).replaceChildren();
+  for (const id of ['g-frames', 'g-areas', 'g-names', 'g-places', 'g-labels', 'g-live']) $(id).replaceChildren();
   const here = view.map.id;
 
   for (const m of MAPS.filter(m => m.parent === here && m.frame)) {
@@ -38,8 +38,7 @@ function drawMap() {
   const size = a => { const xs = ptsOf(a).map(p => p[0]), ys = ptsOf(a).map(p => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
   for (const a of ANNOTATIONS.filter(a => a.map === here).sort((a, b) => size(b) - size(a))) {
     const p = placeById[a.place];
-    const g = drawShape({ ...a, pts: ptsOf(a), icon: { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $(a.type === 'route' ? 'g-routes' : 'g-areas'), $('g-labels'));
-    if (!p) { clickable(g, a.name, () => openRoute(a)); continue; }
+    const g = drawShape({ ...a, pts: ptsOf(a), icon: { 'Mohyla předků': 'mound', Orákulum: 'eye' }[p?.kind], name: p ? p.name : a.name, status: p?.status, rune: p?.rune }, $('g-areas'), $('g-labels'));
     noted.add(p.id);
     g.dataset.place = p.id;
     clickable(g, p.name, () => go(currentMapId, p.id));
@@ -67,9 +66,7 @@ function drawMap() {
 function applyLayers() {
   const here = view.map.id;
   $('g-areas').style.display = $('g-labels').style.display = layers.poznamky ? '' : 'none';
-  $('g-routes').style.display = layers.trasy ? '' : 'none';
   $('g-sketch').style.display = layers.nacrty ? '' : 'none';
-  $('layer-routes').hidden = !ANNOTATIONS.some(a => a.map === here && a.type === 'route');
   $('layer-sketch').hidden = !sketches.some(s => s.map === here);
   document.querySelectorAll('[data-layer]').forEach(i => { i.checked = layers[i.dataset.layer]; });
 }

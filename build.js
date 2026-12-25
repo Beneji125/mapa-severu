@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const at = (...p) => path.join(__dirname, ...p);
 const read = f => fs.readFileSync(at('src', f), 'utf8');
 const JS = ['util', 'view', 'shapes', 'map', 'overlay', 'travel', 'panels', 'draw', 'main'];
-const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', GAZETTEER: 'gazetteer', RUNES: 'runes', STORY: 'story', OVERLAYS: 'overlays' };
+const DATA = { MAPS: 'maps', PLACES: 'places', ANNOTATIONS: 'annotations', NAMES: 'names', RUNES: 'runes', STORY: 'story', OVERLAYS: 'overlays' };
 const data = Object.fromEntries(Object.entries(DATA).map(([k, f]) => [k, JSON.parse(read(`data/${f}.json`))]));
 
 const errors = [], bad = m => errors.push(m);
@@ -33,13 +33,13 @@ for (const p of data.PLACES) {
 data.ANNOTATIONS.forEach((a, i) => {
   const what = `poznámka ${i + 1} (${a.place || a.name})`;
   if (a.place && !places.has(a.place)) bad(`${what}: neznámé místo`);
-  if (!a.place && !a.name) bad(`${what}: chybí název`);
+  if (!a.place) bad(`${what}: chybí místo`);
   if (!['area', 'pin', 'route', 'label', 'free'].includes(a.type)) bad(`${what}: neznámý druh "${a.type}"`);
   if (!['rudka', 'modr', 'zelen', 'zlato', 'inkoust'].includes(a.color)) bad(`${what}: neznámá barva "${a.color}"`);
   if (!a.pts && !places.get(a.place)?.on[a.map]) bad(`${what}: místo není na mapě "${a.map}"`);
   (a.pts || []).forEach(p => inside(a.map, p, what));
 });
-for (const [name, x, y] of data.GAZETTEER) inside('sever', [x, y], name);
+for (const [map, rows] of Object.entries(data.NAMES)) for (const [name, , x, y] of rows) inside(map, [x, y], name);
 for (const s of data.STORY) for (const p of s.places) if (!places.has(p)) bad(`sezení "${s.id}": neznámé místo "${p}"`);
 for (const o of data.OVERLAYS) {
   const what = `překryv "${o.map}"`;

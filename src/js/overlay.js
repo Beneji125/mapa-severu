@@ -29,25 +29,36 @@ function applyOverlays() {
   for (const o of overlaysHere()) { document.querySelector(`[data-strength="${o.map}"]`).hidden = !shown.includes(o); setStrength(o.map, strengthOf(o.map)); }
 }
 
-// Names and markers the laid map had printed on it. They're drawn here rather
-// than bent along with the picture. Rows: [name, kind, x, y, angle, length];
-// an angle means a region, river or road, and none a place with a marker.
+// Names and markers the maps had printed on them. The site draws them itself, so
+// they stay straight and sharp and each is there only once. Rows: [name, kind,
+// x, y, angle, length, big]; an angle means a region, river or road, and none a
+// place with a marker.
 const SYMBOLS = {
   city: 'M0-7a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM0-3.200a3.200 3.200 0 1 1 0 6.400a3.200 3.200 0 1 1 0-6.400z', town: 'M0-4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
   fort: 'M-5 5V-5h2.500v2h1.500v-2h2v2h1.500v-2H5V5z', ruin: 'M-4-4h8v8h-8z', temple: 'M0-6L6 5H-6z', peak: 'M0-6L6 5H-6z', site: 'M-4-4L4 4M4-4L-4 4',
 };
-const RANK = ['city', 'mountains', 'forest', 'land', 'fort', 'town', 'temple', 'ruin', 'peak', 'site', 'water', 'road'];
+const RANK = ['city', 'sea', 'mountains', 'forest', 'land', 'fort', 'town', 'temple', 'ruin', 'peak', 'site', 'water', 'road'];
 let names = [];
+
+// What one map calls differently from another.
+const ALIAS = { 'mithrilova sin': 'mitrilova sin', 'zymorvenuv hrad': 'hrad zymorven', 'snezne zaveje': 'zaveje', 'zpustle kopce': 'puste kopce' };
+const sameName = (a, b) => { const [p, q] = [plain(a), plain(b)]; return (ALIAS[p] || p) === (ALIAS[q] || q); };
 
 function drawNames(shown) {
   $('g-names').replaceChildren();
-  const rows = [], seen = (a, b) => a[0] === b[0] && Math.hypot(a[2] - b[2], a[3] - b[3]) < 25;
-  // Two maps may both name a place; once is enough.
-  for (const o of shown) for (const n of o.names || []) if (!rows.some(r => seen(r, n))) rows.push([...n.slice(0, 4), n[4], n[5], o.map]);
-  names = rows.map(([name, kind, x, y, angle, span, from]) => {
-    const g = svgEl('g', { class: `name-${kind}`, 'data-from': from, 'data-at': `${x},${y}` }, $('g-names'));
-    if (angle === undefined) {
-      const s = svgEl('g', { class: 'symbol' }, g);
+  // Two maps may both name a place; once is enough, and the closer map says it better.
+  const twice = (a, b) => { const d = Math.hypot(a[2] - b[2], a[3] - b[3]), dots = a[4] === undefined && b[4] === undefined; return dots && d < 9 || d < (/road|water/.test(b[1]) || dots ? 130 : 260) && sameName(a[0], b[0]); };
+  const rows = [];
+  for (const [from, list] of [...shown.map(o => [o.map, o.names || []]), ['', NAMES[view.map.id] || []]]) {
+    const before = rows.slice();
+    for (const n of list) if (!before.some(r => twice(r, n))) rows.push([n[0], n[1], n[2], n[3], n[4], n[5], from, n[6]]);
+  }
+  const towns = PLACES.filter(p => p.opens && p.on[view.map.id]).map(p => p.on[view.map.id]); // these have a dot already
+  names = rows.map(([name, kind, x, y, angle, span, from, big]) => {
+    const g = svgEl('g', { class: `name-${kind}${big ? ' big' : ''}`, 'data-from': from, 'data-at': `${x},${y}` }, $('g-names'));
+    let symbol = null;
+    if (angle === undefined && !towns.some(t => Math.hypot(t[0] - x, t[1] - y) < 9)) {
+      const s = symbol = svgEl('g', { class: 'symbol' }, g);
       svgEl('circle', { r: 11, fill: 'transparent' }, s);
       svgEl('path', { d: SYMBOLS[kind], class: 'under' }, s); svgEl('path', { d: SYMBOLS[kind], class: 'over' }, s);
       s.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons && !draw.on) showTip(name, e.clientX, e.clientY); });
@@ -56,7 +67,7 @@ function drawNames(shown) {
     const text = svgEl('text', { class: 'printed' }, g);
     text.textContent = name;
     if (angle) text.setAttribute('transform', `rotate(${angle})`);
-    return { g, text, x, y, angle, span, w: text.getComputedTextLength(), h: parseFloat(getComputedStyle(text).fontSize), rank: RANK.indexOf(kind) };
+    return { g, text, symbol, name, x, y, angle, span, w: text.getComputedTextLength(), h: parseFloat(getComputedStyle(text).fontSize), rank: RANK.indexOf(kind) - (big ? .5 : 0) };
   }).sort((a, b) => a.rank - b.rank);
   names.forEach(n => placeAt(n.g));
   fitNames();
@@ -66,42 +77,47 @@ function drawNames(shown) {
 // so more of them appear as you zoom in. Boxes are in the names' own units.
 function fitNames() {
   if (!names.length) return;
-  const k = view.k, taken = [];
+  const k = view.k, taken = [], said = [];
   const free = boxes => boxes.every(b => taken.every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]));
   const box = (x, y, w, h) => [x, y, x + w, y + h];
   if (layers.poznamky) for (const e of document.querySelectorAll('#g-labels [data-at],#g-areas [data-at]')) {
     const [x, y] = e.dataset.at.split(','), b = e.boxed ||= e.getBBox();
     taken.push(box(x / k + b.x, y / k + b.y, b.width, b.height));
   }
-  // A city's name may cover a lesser marker, so cities go before the markers.
-  const cities = names.filter(n => n.rank === 0), dots = list => list.forEach(n => { if (n.angle === undefined) taken.push(box(n.x / k - 4, n.y / k - 4, 8, 8)); });
-  dots(cities);
-  let dotted = false;
+  for (const o of overlaysHere()) if (laid.on.includes(o.map)) for (const [x0, y0, x1, y1] of o.runes || []) taken.push([x0 / k, y0 / k, x1 / k, y1 / k]);
+  // Names keep clear of every marker still to come, though a city's may cover a
+  // lesser one. A marker there's no room for waits, with its name, for a closer look.
+  const dotOf = n => box(n.x / k - 7, n.y / k - 7, 14, 14);
+  const dots = new Map(names.filter(n => n.angle === undefined).map(n => [n, dotOf(n)]));
+  const clear = boxes => free(boxes) && boxes.every(b => [...dots.values()].every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]));
   for (const n of names) {
-    if (n.rank > 0 && !dotted) { dots(names.filter(o => o.rank > 0)); dotted = true; }
     const x = n.x / k, y = n.y / k, { w, h } = n;
     let boxes = null;
     if (n.angle === undefined) {
-      for (const [dx, dy, anchor, left, top] of [[10, h * .32, 'start', 10, -h / 2], [-10, h * .32, 'end', -10 - w, -h / 2], [0, h + 6, 'middle', -w / 2, 8], [0, -10, 'middle', -w / 2, -h - 8]]) {
-        const b = [box(x + left, y + top, w, h)];
-        if (!free(b)) continue;
-        boxes = b;
-        n.text.setAttribute('x', dx); n.text.setAttribute('y', dy); n.text.style.textAnchor = anchor;
-        break;
+      const own = dots.get(n), room = !n.symbol || n.rank <= 0 || free([own]);
+      dots.delete(n);
+      const spots = [[10, h * .32, 'start', 10, -h / 2], [-10, h * .32, 'end', -10 - w, -h / 2], [0, h + 6, 'middle', -w / 2, 8], [0, -10, 'middle', -w / 2, -h - 8]].map(([dx, dy, anchor, left, top]) => [dx, dy, anchor, [box(x + left, y + top, w, h)]]);
+      const spot = room && (spots.find(s => clear(s[3])) || n.rank <= 0 && spots.find(s => free(s[3])));
+      if (spot) {
+        n.text.setAttribute('x', spot[0]); n.text.setAttribute('y', spot[1]); n.text.style.textAnchor = spot[2];
+        boxes = [...spot[3], own];
       }
-    } else if (w * k < n.span * 1.7) { // not when it would run far past what it names
+      if (n.symbol) n.symbol.style.display = boxes ? '' : 'none'; else taken.push(own);
+    } else if (w * k < n.span * 1.7 && !said.some(s => s.name === n.name && Math.hypot(s.x - n.x, s.y - n.y) < 300 * k)) {
+      // Not when it would run far past what it names, nor again close to itself.
       // slanted: a row of small boxes along the name, where big ones may slide a little
       const a = n.angle * Math.PI / 180, steps = Math.max(1, Math.round(w / h));
-      for (const [along, across] of /mountains|forest/.test(RANK[n.rank]) ? [[0, 0], [0, 1.4], [0, -1.4], [.35, 0], [-.35, 0]] : [[0, 0]]) {
+      for (const [along, across] of /mountains|forest/.test(RANK[Math.ceil(n.rank)]) ? [[0, 0], [.35, 0], [-.35, 0], [.7, 0], [-.7, 0], [0, 1.4], [0, -1.4]] : [[0, 0]]) {
+        if (Math.abs(along) * w * k > n.span / 2) continue;
         const b = Array.from({ length: steps }, (_, i) => { const d = ((i + .5) / steps - .5 + along) * w, e = across * h; return box(x + d * Math.cos(a) - e * Math.sin(a) - h / 2, y + d * Math.sin(a) + e * Math.cos(a) - h / 2, h, h); });
-        if (!free(b)) continue;
+        if (!clear(b)) continue;
         boxes = b;
         n.text.setAttribute('x', along * w); n.text.setAttribute('y', across * h);
         break;
       }
     }
     n.text.style.display = boxes ? '' : 'none';
-    if (boxes) taken.push(...boxes);
+    if (boxes) { taken.push(...boxes); said.push(n); }
   }
 }
 

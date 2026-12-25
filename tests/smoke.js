@@ -14,7 +14,7 @@ const server = require('http').createServer((req, res) => {
 });
 let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES = data('annotations'), OVERLAYS = data('overlays');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays');
 
 (async () => {
   await new Promise(ready => server.listen(0, '127.0.0.1', ready));
@@ -98,11 +98,20 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NOTES
     },
     async 'layers switch off and are remembered'() {
       const page = await open('#/sever');
-      await page.uncheck('[data-layer=poznamky]'); await page.check('[data-layer=trasy]');
+      await page.uncheck('[data-layer=poznamky]');
       assert(await page.isHidden('#g-labels'));
       await page.reload();
       assert(await page.isHidden('#g-labels'));
-      assert.equal(await page.locator('#g-routes .route').count(), NOTES.filter(a => a.map === 'sever' && a.type === 'route').length);
+    },
+    async 'the big map has its names, each once whatever is laid over it'() {
+      const page = await open('#/sever');
+      const drawn = () => page.$$eval('#g-names > g', all => all.map(g => [g.textContent, g.classList[0], ...g.dataset.at.split(',').map(Number), g.lastChild.style.display !== 'none']));
+      const alone = await drawn();
+      assert.equal(new Set(alone.map(n => n[0])).size, new Set(NAMES.sever.map(n => n[0])).size);
+      assert(alone.filter(n => n[4]).length > 60);
+      for (const o of OVERLAYS) await page.check(`[data-over=${o.map}]`);
+      const all = await drawn();
+      for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) assert(a[0] !== b[0] || Math.hypot(a[2] - b[2], a[3] - b[3]) > 100, `${a[0]} is there twice`);
     },
     async 'maps can be laid over the big one, and stay on'() {
       const page = await open('#/harshnag');

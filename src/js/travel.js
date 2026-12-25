@@ -31,6 +31,17 @@ function patchIn(child, ancestor) {
 
 const snapshot = () => view.map && { map: view.map, scale: view.scale, tx: view.tx, ty: view.ty };
 
+// A copy of what the site draws over the map being left (names, pins, maps laid
+// on it), so that it fades as the zoom starts rather than vanishing.
+function leaving() {
+  const box = document.createElement('div');
+  box.className = 'leaving'; box.setAttribute('aria-hidden', 'true');
+  box.append($('laid').cloneNode(true), $('overlay').cloneNode(true));
+  box.style.cssText = `width:${view.map?.w}px;height:${view.map?.h}px`;
+  for (const e of [...box.querySelectorAll('*')]) for (const a of [...e.attributes]) if (/^(id|data-|tabindex|role|aria-)/.test(a.name)) e.removeAttribute(a.name);
+  return box;
+}
+
 // The camera from one view to another, zooming at an even pace. Between two
 // different scales some point stays still on screen; the zoom is round it.
 const cameraAt = (a, b) => t => {
@@ -59,7 +70,7 @@ function picture(m) {
   return p.find(one => one.ready)?.img;
 }
 
-function travel(from) {
+function travel(from, left) {
   endTravel();
   if (!from || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const to = snapshot(), sheet = $('travel'), ctx = sheet.getContext('2d');
@@ -96,19 +107,31 @@ function travel(from) {
       mix((patch[2] - patch[0]) * c.scale, m.w * inner.scale), mix((patch[3] - patch[1]) * c.scale, m.h * inner.scale), (u - .3) / .4);
   };
 
+  // Where the map being left is at `t`: the outer one is the camera itself.
+  const fade = t => {
+    if (!left || same) return;
+    if (t >= .3) return left.remove();
+    const c = !patch ? from : into ? path(t) : (o => { const s = (patch[2] - patch[0]) * o.scale / from.map.w; return t ? { scale: s, tx: o.tx + patch[0] * o.scale, ty: o.ty + patch[1] * o.scale } : from; })(path(1 - t));
+    // The closer map only slowly takes the patch's shape, as in draw().
+    const k = into || !patch ? 1 : 1 - Math.max(0, ((1 - t) - .5) * 2) ** 2, m = (a, b) => a + (b - a) * k;
+    left.style.transform = `translate(${m(from.tx, c.tx)}px,${m(from.ty, c.ty)}px) scale(${m(from.scale, c.scale)})`;
+    left.style.opacity = 1 - t / .3;
+  };
+  if (left && !same) sheet.after(left);
+
   let start = null;
-  const stop = () => { if (endTravel === stop) { endTravel = () => {}; sheet.hidden = true; } };
+  const stop = () => { if (endTravel === stop) { endTravel = () => {}; sheet.hidden = true; left?.remove(); } };
   const frame = now => {
     if (endTravel !== stop) return;
     start ??= now;
     const t = (now - start) / TRAVEL_MS;
     if (t >= 1.2) return stop();
-    draw(Math.min(1, t));
+    draw(Math.min(1, t)); fade(t);
     // At the end the sheet fades off the real map, notes and all.
     sheet.style.opacity = t < 1 ? 1 : (1.2 - t) / .2;
     requestAnimationFrame(frame);
   };
   endTravel = stop;
-  draw(0);
+  draw(0); fade(0);
   requestAnimationFrame(frame);
 }

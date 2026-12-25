@@ -23,7 +23,7 @@ function route() {
   }
   const id = mapById[first] ? first : 'sever', place = placeById[second];
   const point = /^@(\d+),(\d+)$/.exec(second || '');
-  const changed = !view.map || currentMapId !== id, from = snapshot();
+  const changed = !view.map || currentMapId !== id, from = snapshot(), left = from && changed ? leaving() : null;
   if (changed) showMap(id);
   if (place && place.on[view.map.id]) {
     placePanel(place);
@@ -35,7 +35,7 @@ function route() {
     flyTo([+point[1], +point[2]], true);
   } else hidePanel();
   if (showBox) { zoomTo(showBox); showBox = null; }
-  if (changed || point) travel(from); // once the panel has settled how much room there is
+  if (changed || point) travel(from, left); // once the panel has settled how much room there is
 }
 
 function showMap(id) {
