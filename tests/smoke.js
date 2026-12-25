@@ -14,7 +14,7 @@ const server = require('http').createServer((req, res) => {
 });
 let URL;
 const data = f => require(`../src/data/${f}.json`);
-const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES = data('names'), OVERLAYS = data('overlays'), RUNES = data('runes');
+const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), JOURNEY = data('journey'), NAMES = data('names'), OVERLAYS = data('overlays'), RUNES = data('runes');
 
 (async () => {
   await new Promise(ready => server.listen(0, '127.0.0.1', ready));
@@ -126,6 +126,24 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
       await phone.waitForSelector('#runebar', { state: 'hidden' });
       await phone.waitForSelector('#panel', { state: 'visible' });
     },
+    async 'our way: opens from any map, and its stops can be found'() {
+      const page = await open('#/luskan');
+      assert.equal(await page.isVisible('#tools [data-action=journey]'), JOURNEY.length > 0);
+      if (!JOURNEY.length) return;
+      await page.click('#tools [data-action=journey]');
+      await says(page, '#panel h1', 'Naše cesta');
+      await says(page, '#crumbs b', 'Sever');
+      assert.equal(await page.locator('.stops li').count(), JOURNEY.flatMap(p => p.stops).length);
+      await count(page, '#g-way .line', JOURNEY.length);
+      await page.click('[data-choose="2"]');
+      await count(page, '#g-way .faded', JOURNEY.length - 1);
+      await page.click('[data-choose="0"]');
+      await count(page, '#g-way .faded', 0);
+      await page.click('[data-stop="2"]');
+      await page.waitForSelector('.found', { state: 'attached' });
+      await page.uncheck('[data-layer=cesta]');
+      assert(await page.isHidden('#g-journey'));
+    },
     async 'layers switch off and are remembered'() {
       const page = await open('#/sever');
       await page.uncheck('[data-layer=poznamky]');
@@ -169,15 +187,24 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
     },
     async 'travelling between maps ends cleanly, or when interrupted'() {
       const page = await open('#/sever');
-      const sheet = state => page.waitForSelector('#travel', { state });
+      // The sheet is up for a second. On a busy machine a look now and then can
+      // miss that, so the page itself keeps count of how often it came up.
+      await page.evaluate(() => {
+        window.trips = 0;
+        const sheet = document.getElementById('travel');
+        new MutationObserver(() => { if (!sheet.hidden) window.trips++; }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+      });
+      let trips = 0;
+      const came = async () => { trips = await page.waitForFunction(n => window.trips > n && window.trips, trips).then(h => h.jsonValue()); };
+      const gone = () => page.waitForSelector('#travel', { state: 'hidden' });
       for (const id of ['okoli-fendelinu', 'fendelin', 'sever', 'vysoky-hvozd', 'jartar', 'luskan', 'mirabar', 'sever', 'mornbrynuv-stit', 'harshnag', 'sever']) {
         await page.evaluate(id => { location.hash = `#/${id}`; }, id);
-        await sheet('visible');
-        await sheet('hidden');
+        await came();
+        await gone();
         await says(page, '#crumbs b', MAPS.find(m => m.id === id).name);
       }
       await page.evaluate(() => { location.hash = '#/fendelin'; });
-      await sheet('visible');
+      await came();
       await page.mouse.move(640, 400); await page.mouse.down(); await page.mouse.up();
       assert(await page.isHidden('#travel'));
     },

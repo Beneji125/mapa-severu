@@ -34,6 +34,7 @@ function route() {
     if (innerWidth <= 760) hidePanel();
     flyTo([+point[1], +point[2]], true);
   } else hidePanel();
+  if (journeyWaiting) { journeyWaiting = false; showJourney(); }
   if (showBox) { zoomTo(showBox); showBox = null; }
   if (changed || point) travel(from, left); // once the panel has settled how much room there is
 }
@@ -56,6 +57,7 @@ const toggle = (kind, open) => () => panelKind === kind ? closePanel() : (setDra
 const ACTIONS = {
   atlas: toggle('atlas', atlasPanel),
   story: toggle('story', () => storyPanel()),
+  journey: toggle('journey', openJourney),
   runes: () => setRunebar($('runebar').hidden, true),
   search: toggle('search', searchPanel),
   draw: () => setDrawing(!draw.on),
@@ -73,6 +75,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.action) ACTIONS[b.dataset.action](b);
+  if (b.dataset.choose) choosePart(+b.dataset.choose);
+  if (b.dataset.stop) showStop(+b.dataset.stop);
   if (b.dataset.tool) { draw.tool = b.dataset.tool; renderDrawbar(); }
   if (b.dataset.color) { draw.color = b.dataset.color; renderDrawbar(); }
 });
@@ -88,6 +92,7 @@ addEventListener('hashchange', route);
 
 // No story published yet: nothing to open.
 document.querySelector('#tools [data-action=story]').hidden = !STORY.length;
+document.querySelector('#tools [data-action=journey]').hidden = !JOURNEY.length;
 initView();
 initRunebar();
 initOverlays();
