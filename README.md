@@ -88,5 +88,6 @@ Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
 ## Credits
 
 Several maps are by Mike Schley, © Wizards of the Coast, with Czech labels.
+The Letohrad map is the Letopád one repainted: water in the river, a new title.
 The Luskan map is signed Blando. The lettering is Alegreya (SIL Open Font License,
 see `docs/fonts/`).
