@@ -10,5 +10,7 @@
   {"id": "trojkanec", "name": "Trojkanec", "group": "Města", "parent": "dessarinske-udoli", "w": 1634, "h": 2192},
   {"id": "jartar", "name": "Jartar", "group": "Města", "parent": "dessarinske-udoli", "w": 3300, "h": 2549, "text": "Brána Severu."},
   {"id": "dlouhe-sedlo", "name": "Dlouhé sedlo", "group": "Města", "parent": "sever", "w": 1920, "h": 1357},
-  {"id": "luskan", "name": "Luskan", "group": "Města", "parent": "sever", "w": 1227, "h": 1000}
+  {"id": "luskan", "name": "Luskan", "group": "Města", "parent": "sever", "w": 1227, "h": 1000},
+  {"id": "mirabar", "name": "Mirabar", "group": "Města", "parent": "sever", "w": 3000, "h": 2236},
+  {"id": "mornbrynuv-stit", "name": "Mornbrynův štít", "group": "Města", "parent": "sever", "w": 3000, "h": 2690}
 ]
