@@ -38,7 +38,8 @@ All coordinates are pixels of the map's picture, as given by `w` and `h` in
 Fendelin building's name beside its dot instead of under it.
 
 A rune's `name` is what follows "Runa" ("hor", "smrti"). Once found it gets the
-`place` and a `status`, `mame` or `zustala` (left where it was); `text`
+`place` and a `status`, `mame`, `jinde` (someone else has it) or
+`zustala` (left where it was); `text`
 is optional and replaces the status in words.
 
 ## Adding sketches

@@ -120,20 +120,29 @@ body.panel-open #dock{right:calc(var(--panel-w) + 74px)}
 @media (min-width:1101px){body.runes-open #stage{left:var(--runebar-w)}}
 #runebar-close{position:sticky;top:0;float:right;width:36px;height:36px;margin:-4px -8px 0 0;border-radius:4px;background:var(--pine)}
 #runebar-close:hover{background:var(--pine-2)}
-#runebar h2{font:800 23px/1.2 'Alegreya SC',serif}
-#runebar h3{font:800 17px/1.2 'Alegreya SC',serif;margin:18px 0 4px}
-#runebar .kind{color:#a9bbb3}
-#runebar p{font-size:16px;line-height:1.4}
+#runebar h2{font:800 25px/1.2 'Alegreya SC',serif}
+#runebar h3{font:800 17px/1.2 'Alegreya SC',serif;color:var(--vellum);margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
 #runebar ul{list-style:none}
-#runebar a{display:block;color:var(--frost);text-decoration:none;font-size:16px;line-height:1.3;padding:5px 8px;margin:0 -8px;border-radius:4px}
+#runebar a{display:flex;align-items:center;gap:12px;color:var(--frost);text-decoration:none;line-height:1.25;border-radius:5px}
 #runebar a:hover{background:var(--pine-2)}
-#runebar small{color:#a9bbb3;font-size:14px}
-.found-runes{margin-top:8px}
-.found-runes b,.found-runes span,.found-runes small{display:block}
-.found-runes b{font:800 18px/1.2 'Alegreya SC',serif}
-#runebar .mame small{color:#8fd08f}
-#runebar .zustala small{color:#f0b94b}
-.mounds a{display:flex!important;flex-wrap:wrap;justify-content:space-between;column-gap:8px}
+#runebar a[aria-current]{background:var(--pine-2);box-shadow:inset 3px 0 #f0b94b}
+.tally{color:#a9bbb3}
+.tally b{color:var(--frost)}
+.stone{flex:none;box-sizing:border-box;width:46px;height:46px;padding:9px;border-radius:14px 11px 15px 10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.found-runes{margin-top:10px}
+.found-runes a{padding:7px 8px;margin:0 -8px}
+.found-runes a>span>*{display:block}
+.found-runes b{font:800 19px/1.15 'Alegreya SC',serif}
+.found-runes span span{font-size:16px}
+.found-runes small{font-size:15px;color:#f0b94b}
+.found-runes .stone{background:var(--vellum);color:var(--ink)}
+.found-runes .mame small{color:#8fd08f}
+.found-runes .mame .stone{background:#25642a;color:#fff6e0}
+.missing-runes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 4px;padding-top:4px;color:#a9bbb3}
+.missing-runes li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;line-height:1.2}
+.missing-runes .stone{border:1.5px dashed #6d837b;padding:8px}
+.marker{flex:none;width:24px;height:24px}
+.mounds a{gap:10px;padding:4px 8px;margin:0 -8px;font-size:17px}
 
 /* ── panel: a sheet of vellum ── */
 #panel{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--panel-w);z-index:15;background:var(--vellum);color:var(--ink);overflow-y:auto;padding:26px 26px 40px;outline:none;box-shadow:-6px 0 24px rgba(0,0,0,.35)}
@@ -186,6 +195,10 @@ dialog button{padding:7px 14px;border-radius:4px}
 
 @media (max-width:760px){
   #runebar{top:auto;width:auto;right:0;height:65dvh;border-radius:12px 12px 0 0;border:0;border-top:1px solid var(--line);padding:18px 20px 30px}
+  .missing-runes{grid-template-columns:repeat(6,1fr)}
+  .missing-runes li{font-size:14px}
+  .mounds{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .mounds a{min-height:40px}
   :root{--bar:92px}
   #bar{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:4px 10px}
   #tools{justify-content:space-between}

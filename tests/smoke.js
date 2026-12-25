@@ -103,6 +103,7 @@ const MAPS = data('maps'), PLACES = data('places'), STORY = data('story'), NAMES
         await page.click(`.found-runes a:has-text("Runa ${r.name}")`);
         await says(page, '#panel h1', PLACES.find(p => p.id === r.place).name);
         await says(page, '.rune-here b', `Runa ${r.name}`);
+        assert.equal(await page.getAttribute('#runebar a[aria-current]', 'data-row'), r.place);
       }
       await page.click('#runebar-close');
       assert.equal(await left(), 0);

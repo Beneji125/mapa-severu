@@ -31,7 +31,8 @@ for (const p of data.PLACES) {
 }
 for (const r of data.RUNES) {
   if (r.place && !places.has(r.place)) bad(`runa ${r.name}: neznámé místo "${r.place}"`);
-  if (r.status && !['mame', 'zustala'].includes(r.status)) bad(`runa ${r.name}: neznámý stav "${r.status}"`);
+  if (r.status && !['mame', 'jinde', 'zustala'].includes(r.status)) bad(`runa ${r.name}: neznámý stav "${r.status}"`);
+  if (!read('js/runes.js').includes(`\n  ${r.name}: 'M`)) bad(`runa ${r.name}: chybí obrázek v RUNE_ICONS`);
   if (!r.place !== !r.status) bad(`runa ${r.name}: místo a stav patří k sobě`);
 }
 data.ANNOTATIONS.forEach((a, i) => {

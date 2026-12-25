@@ -80,6 +80,7 @@ function setLayer(name, on) {
 
 function highlightPlace(id) {
   document.querySelectorAll('.hit.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('[data-row]').forEach(a => a.dataset.row === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (id) document.querySelectorAll(`[data-place="${id}"]`).forEach(e => e.classList.add('on'));
 }
 
